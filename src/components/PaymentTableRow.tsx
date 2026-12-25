@@ -9,13 +9,20 @@ import type { PaymentLog } from '../domain/loanProjection';
 
 interface PaymentTableRowProps {
   log: PaymentLog;
+  installmentNumber: number | null;
   onEdit: (paymentId: number) => void;
   onDelete: (paymentId: number) => void;
 }
 
-export const PaymentTableRow: React.FC<PaymentTableRowProps> = ({ log, onEdit, onDelete }) => {
+export const PaymentTableRow: React.FC<PaymentTableRowProps> = ({
+  log,
+  installmentNumber,
+  onEdit,
+  onDelete,
+}) => {
   return (
     <TableRow hover>
+      <TableCell align="right">{installmentNumber ?? '-'}</TableCell>
       <TableCell>
         <Typography variant="body2" fontWeight={500}>
           {format(log.date, 'dd/MM/yyyy')}

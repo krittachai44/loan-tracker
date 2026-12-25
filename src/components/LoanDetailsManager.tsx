@@ -20,6 +20,7 @@ interface EditState {
   principal: string;
   principalIsValid: boolean;
   isoStartDate: string;
+  isoInstallmentPeriodStartDate: string;
 }
 
 export const LoanDetailsManager: React.FC<LoanDetailsManagerProps> = ({ loan }) => {
@@ -32,10 +33,11 @@ export const LoanDetailsManager: React.FC<LoanDetailsManagerProps> = ({ loan }) 
       name: loan.name,
       principal: loan.principal.toString(),
       principalIsValid: true,
-      isoStartDate: toISODate(loan.startDate)
+      isoStartDate: toISODate(loan.startDate),
+      isoInstallmentPeriodStartDate: toISODate(loan.installmentPeriodStartDate ?? loan.startDate)
     }),
     validate: (state: EditState) => {
-      if (!state.name || !state.isoStartDate) {
+      if (!state.name || !state.isoStartDate || !state.isoInstallmentPeriodStartDate) {
         return 'Please fill in all fields.';
       }
       if (!state.principalIsValid) {
@@ -48,7 +50,8 @@ export const LoanDetailsManager: React.FC<LoanDetailsManagerProps> = ({ loan }) 
         await loanRepository.update(loan.id, {
           name: state.name,
           principal: principal.numericValue,
-          startDate: new Date(state.isoStartDate)
+          startDate: new Date(state.isoStartDate),
+          installmentPeriodStartDate: new Date(state.isoInstallmentPeriodStartDate)
         });
       }
     },
@@ -96,6 +99,12 @@ export const LoanDetailsManager: React.FC<LoanDetailsManagerProps> = ({ loan }) 
               <Typography variant="body2" color="textSecondary">Start Date</Typography>
               <Typography variant="body2" fontWeight={500}>{format(loan.startDate, 'dd/MM/yyyy')}</Typography>
             </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography variant="body2" color="textSecondary">First Installment Period</Typography>
+              <Typography variant="body2" fontWeight={500}>
+                {format(loan.installmentPeriodStartDate ?? loan.startDate, 'dd/MM/yyyy')}
+              </Typography>
+            </Box>
           </Box>
         </CardContent>
       </Card>
@@ -132,6 +141,15 @@ export const LoanDetailsManager: React.FC<LoanDetailsManagerProps> = ({ loan }) 
             <DatePicker
               value={state.isoStartDate}
               onChange={(val) => updateField('isoStartDate', val)}
+              label="Loan Start Date"
+            />
+          </Box>
+          <Box>
+            <DatePicker
+              value={state.isoInstallmentPeriodStartDate}
+              onChange={(val) => updateField('isoInstallmentPeriodStartDate', val)}
+              label="First installment period starts"
+              required
             />
           </Box>
           <Box sx={{ display: 'flex', gap: 2, pt: 1 }}>

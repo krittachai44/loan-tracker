@@ -59,6 +59,8 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
   const [name, setName] = React.useState('My Loan');
   const principal = useNumberInput({ min: 0 });
   const [isoStartDate, setIsoStartDate] = React.useState(isoNow);
+  const [installmentPeriodStartDateOverride, setInstallmentPeriodStartDateOverride] = React.useState<string | null>(null);
+  const installmentPeriodStartDate = installmentPeriodStartDateOverride ?? isoStartDate;
   const { showError } = useSnackbar();
 
   // Initialize with one rate segment
@@ -103,7 +105,8 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
         name,
         principal: principal.numericValue,
         rates: parsedRates,
-        startDate: new Date(isoStartDate)
+        startDate: new Date(isoStartDate),
+        installmentPeriodStartDate: new Date(installmentPeriodStartDate)
       });
 
       onComplete();
@@ -155,7 +158,7 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
           {/* Start Date */}
           <Box>
             <Typography variant="caption" component="label" display="block" gutterBottom fontWeight={600}>
-              Start Date
+              Loan Start Date
             </Typography>
             <DatePicker
               value={isoStartDate}
@@ -164,6 +167,18 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
             />
             <Typography variant="caption" color="textSecondary" sx={{ mt: 0.5, display: 'block' }}>
               When the loan officially began
+            </Typography>
+          </Box>
+
+          <Box>
+            <DatePicker
+              label="First installment period starts"
+              value={installmentPeriodStartDate}
+              onChange={setInstallmentPeriodStartDateOverride}
+              required
+            />
+            <Typography variant="caption" color="textSecondary" sx={{ mt: 0.5, display: 'block' }}>
+              The date used to anchor monthly installment periods
             </Typography>
           </Box>
 

@@ -7,6 +7,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
+import { addMonths, differenceInCalendarMonths, startOfDay } from 'date-fns';
 import type { PaymentLog } from '../domain/loanProjection';
 import type { Payment } from '../types';
 import { paymentRepository } from '../services';
@@ -21,9 +22,21 @@ import { TABLE_CONFIG } from '../constants';
 
 interface PaymentListProps {
   logs: PaymentLog[];
+  installmentPeriodStartDate: Date;
 }
 
-export const PaymentList: React.FC<PaymentListProps> = ({ logs }) => {
+function getInstallmentNumber(paymentDate: Date, firstPeriodStartDate: Date): number | null {
+  const paymentDay = startOfDay(paymentDate);
+  const firstPeriodStart = startOfDay(firstPeriodStartDate);
+  if (paymentDay < firstPeriodStart) return null;
+
+  const monthOffset = differenceInCalendarMonths(paymentDay, firstPeriodStart);
+  const candidatePeriodStart = addMonths(firstPeriodStart, monthOffset);
+  const periodOffset = paymentDay < candidatePeriodStart ? monthOffset - 1 : monthOffset;
+  return periodOffset + 1;
+}
+
+export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPeriodStartDate }) => {
   const [editingPayment, setEditingPayment] = React.useState<Payment | null>(null);
   const [deletingPaymentId, setDeletingPaymentId] = React.useState<number | null>(null);
   const [selectedYear, setSelectedYear] = React.useState<number | 'ALL'>('ALL');
@@ -34,9 +47,12 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs }) => {
   })();
 
   const history = (() => {
-    let sorted = logs.toReversed();
+    let sorted = logs.map(log => ({
+      log,
+      installmentNumber: getInstallmentNumber(log.date, installmentPeriodStartDate)
+    })).toReversed();
     if (selectedYear !== 'ALL') {
-      sorted = sorted.filter(log => log.date.getFullYear() === selectedYear);
+      sorted = sorted.filter(({ log }) => log.date.getFullYear() === selectedYear);
     }
     return sorted;
   })();
@@ -99,6 +115,15 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs }) => {
             <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
+                  <TableCell
+                    align="right"
+                    sx={{
+                      backgroundColor: 'background.paper',
+                      zIndex: 1
+                    }}
+                  >
+                    No.
+                  </TableCell>
                   <TableCell
                     sx={{
                       backgroundColor: 'background.paper',
@@ -164,10 +189,11 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs }) => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {history.map((log, index) => (
+                {history.map(({ log, installmentNumber }, index) => (
                   <PaymentTableRow
                     key={index}
                     log={log}
+                    installmentNumber={installmentNumber}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
                   />

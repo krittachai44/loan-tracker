@@ -40,6 +40,7 @@ export const useLoanExport = () => {
       csvParts.push(`Name,${escapeCSV(loan.name)}`);
       csvParts.push(`Principal,${loan.principal}`);
       csvParts.push(`Start Date,${formatDateForCSV(loan.startDate)}`);
+      csvParts.push(`First Installment Period Start,${formatDateForCSV(loan.installmentPeriodStartDate ?? loan.startDate)}`);
       csvParts.push('');
 
       // Section 2: Rate Segments

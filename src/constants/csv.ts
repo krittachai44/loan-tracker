@@ -5,6 +5,7 @@ Field,Value
 Name,"My Home Loan"
 Principal,500000
 Start Date,2024-01-01
+First Installment Period Start,2024-01-01
 
 # RATE SEGMENTS
 Start Date,Type,Value

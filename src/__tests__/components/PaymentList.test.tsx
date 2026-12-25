@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { PaymentList } from '../../components/PaymentList';
+import type { PaymentLog } from '../../domain/loanProjection';
+
+const paymentLog = (date: Date, paymentId: number): PaymentLog => ({
+  date,
+  interest: 0,
+  principalPaid: 100,
+  remainingPrincipal: 1000 - paymentId * 100,
+  amount: 100,
+  isPayment: true,
+  paymentId,
+  rateBreakdown: '',
+});
+
+describe('PaymentList', () => {
+  it('numbers installments oldest-to-newest while showing newest payments first', () => {
+    render(
+      <PaymentList
+        logs={[
+          paymentLog(new Date(2024, 0, 1), 1),
+          paymentLog(new Date(2024, 1, 1), 2),
+        ]}
+        installmentPeriodStartDate={new Date(2024, 0, 1)}
+      />
+    );
+
+    expect(screen.getByRole('columnheader', { name: 'No.' })).toBeInTheDocument();
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
+      '2',
+      '1',
+    ]);
+    expect(within(rows[0]).getByText('01/02/2024')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('01/01/2024')).toBeInTheDocument();
+  });
+
+  it('numbers periods from the configured first period start date', () => {
+    render(
+      <PaymentList
+        logs={[
+          paymentLog(new Date(2023, 0, 20), 1),
+          paymentLog(new Date(2023, 1, 14), 2),
+          paymentLog(new Date(2023, 1, 15), 3),
+        ]}
+        installmentPeriodStartDate={new Date(2023, 0, 15)}
+      />
+    );
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
+      '2',
+      '1',
+      '1',
+    ]);
+  });
+});

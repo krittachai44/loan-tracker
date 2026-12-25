@@ -77,7 +77,10 @@ function App() {
             <Grid2 container spacing={3} className="dashboard-layout">
               <Grid2 size={{ xs: 12, lg: 8 }} className="dashboard-main-column">
                 <LoanGraph data={projection.schedule} />
-                <PaymentList logs={projection.paymentLogs} />
+                <PaymentList
+                  logs={projection.paymentLogs}
+                  installmentPeriodStartDate={activeLoan.installmentPeriodStartDate ?? activeLoan.startDate}
+                />
               </Grid2>
 
               <Grid2 size={{ xs: 12, lg: 4 }} className="dashboard-side-column">

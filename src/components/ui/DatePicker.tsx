@@ -6,11 +6,12 @@ import { format, parseISO } from 'date-fns';
 interface DatePickerProps {
   value?: string; // ISO format (YYYY-MM-DD)
   onChange?: (isoDate: string) => void;
+  label?: string;
   required?: boolean;
   disabled?: boolean;
 }
 
-const DatePicker = ({ value, onChange, required, disabled }: DatePickerProps) => {
+const DatePicker = ({ value, onChange, label, required, disabled }: DatePickerProps) => {
   const dateValue = value ? parseISO(value) : null;
 
   return (
@@ -28,8 +29,10 @@ const DatePicker = ({ value, onChange, required, disabled }: DatePickerProps) =>
           textField: {
             fullWidth: true,
             size: 'small',
+            label,
             required,
             disabled,
+            inputProps: label ? { 'aria-label': label } : undefined,
             sx: { minWidth: 140 }
           },
         }}

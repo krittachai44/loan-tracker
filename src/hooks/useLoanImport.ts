@@ -44,6 +44,7 @@ export const useLoanImport = () => {
             if (field === 'Name') loanData.name = String(value);
             else if (field === 'Principal') loanData.principal = Number(value);
             else if (field === 'Start Date') loanData.startDate = new Date(value);
+            else if (field === 'First Installment Period Start') loanData.installmentPeriodStartDate = new Date(value);
           }
         }
 
@@ -136,6 +137,8 @@ export const useLoanImport = () => {
               loanData.principal = parseFloat(value);
             } else if (field === 'Start Date') {
               loanData.startDate = new Date(value);
+            } else if (field === 'First Installment Period Start') {
+              loanData.installmentPeriodStartDate = new Date(value);
             }
           } else if (section === 'rates') {
             const [startDate, type, value] = parseCSVLine(line);
@@ -171,6 +174,10 @@ export const useLoanImport = () => {
       if (!loanData.name || !loanData.principal || !loanData.startDate || !isValidDate(loanData.startDate) || !loanData.rates || loanData.rates.length === 0) {
         throw new Error('Invalid loan data in file (Name, Principal, Start Date, or Rates missing/invalid)');
       }
+      if (loanData.installmentPeriodStartDate && !isValidDate(loanData.installmentPeriodStartDate)) {
+        throw new Error('Invalid first installment period start date in file');
+      }
+      loanData.installmentPeriodStartDate = loanData.installmentPeriodStartDate ?? loanData.startDate;
 
       // Filter invalid rates
       const validRates = loanData.rates.filter(r => isValidDate(r.startDate));

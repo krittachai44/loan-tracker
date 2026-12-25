@@ -29,6 +29,7 @@ export interface Loan {
     principal: number;
     rates: RateSegment[];
     startDate: Date;
+    installmentPeriodStartDate?: Date;
 }
 
 export interface Payment {
