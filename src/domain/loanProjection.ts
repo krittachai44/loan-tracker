@@ -35,6 +35,7 @@ export interface LoanProjectionSummary {
 
 export interface LoanProjection {
   schedule: PaymentLog[];
+  paymentLogs: PaymentLog[];
   summary: LoanProjectionSummary;
   payoffPrediction: PayoffPrediction | null;
 }
@@ -278,6 +279,7 @@ export function buildLoanProjection(
 
   return {
     schedule,
+    paymentLogs: schedule.filter(entry => entry.isPayment),
     summary,
     payoffPrediction
   };

@@ -22,6 +22,8 @@ describe('loan projection', () => {
     const projection = buildLoanProjection(fixedLoan, payments, [], d(2024, 3, 2));
     const { schedule } = projection;
 
+    expect(projection.paymentLogs).toEqual(schedule.filter(entry => entry.isPayment));
+    expect(projection.paymentLogs).toHaveLength(2);
     expect(schedule).toHaveLength(3);
     expect(schedule[0]).toMatchObject({
       date: d(2024, 1, 1),

@@ -1,36 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
-import { buildLoanProjection } from '../domain/loanProjection';
+import { assembleLoanProjection } from '../domain/loanProjectionAssembly';
 
 /**
- * Custom hook to fetch and compute loan data with memoization
+ * Custom hook to fetch loan projection inputs
  */
 export const useLoanData = (loanId?: number) => {
   const loans = useLiveQuery(() => db.loans.toArray());
   const payments = useLiveQuery(() => db.payments.toArray());
   const referenceRates = useLiveQuery(() => db.referenceRates.toArray());
 
-  const activeLoan = (() => {
-    if (!loans || loans.length === 0) return null;
-    return loanId ? loans.find((l) => l.id === loanId) : loans[0];
-  })();
-
-  const loanPayments = (() => {
-    if (!activeLoan?.id || !payments) return [];
-    return payments.filter((p) => p.loanId === activeLoan.id);
-  })();
-
-  const projection = (() => {
-    if (!activeLoan) return null;
-    return buildLoanProjection(activeLoan, loanPayments, referenceRates || [], new Date());
-  })();
-
-  const isLoading = !loans;
-  return {
-    activeLoan,
-    projection,
-    isLoading,
-  };
+  return assembleLoanProjection({
+    loans,
+    payments,
+    referenceRates,
+    loanId,
+    asOfDate: new Date(),
+  });
 };
 
 /**
