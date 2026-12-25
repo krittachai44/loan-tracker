@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
 import type { Loan, Payment, ReferenceRate } from '../types';
 import { DAYS_IN_YEAR, INTEREST_CALCULATION, PREDICTION } from '../constants';
+import { createRateTimeline, type RateTimeline } from './rateTimeline';
 
 export interface PaymentLog {
   date: Date;
@@ -38,87 +39,17 @@ export interface LoanProjection {
   payoffPrediction: PayoffPrediction | null;
 }
 
-type NormalizedRate = Loan['rates'][number] & { startDate: Date };
-type NormalizedReferenceRate = ReferenceRate & { date: Date };
-
 interface PaymentAllocation {
   interestPaid: number;
   principalPaid: number;
   unpaidInterest: number;
 }
 
-function normalizeRates(rates: Loan['rates']): NormalizedRate[] {
-  return rates
-    .map(rate => ({
-      ...rate,
-      startDate: startOfDay(rate.startDate)
-    }))
-    .toSorted((a, b) => a.startDate.getTime() - b.startDate.getTime());
-}
-
-function normalizeReferenceRates(rates: ReferenceRate[]): NormalizedReferenceRate[] {
-  return rates
-    .map(rate => ({
-      ...rate,
-      date: startOfDay(rate.date)
-    }))
-    .toSorted((a, b) => a.date.getTime() - b.date.getTime());
-}
-
-function findActiveRate(date: Date, sortedRates: NormalizedRate[]): NormalizedRate {
-  const activeRate = sortedRates.toReversed().find(rate => rate.startDate <= date);
-  return activeRate ?? sortedRates[0];
-}
-
-function calculateEffectiveRate(
-  date: Date,
-  sortedRates: NormalizedRate[],
-  sortedReferenceRates: NormalizedReferenceRate[]
-): number {
-  const activeRate = findActiveRate(date, sortedRates);
-
-  if (activeRate.type === 'fixed') {
-    return activeRate.value;
-  }
-
-  const activeReferenceRate = sortedReferenceRates.toReversed().find(rate => rate.date <= date);
-  return (activeReferenceRate ? activeReferenceRate.rate : 0) + activeRate.value;
-}
-
-function findNextRateChangeDate(
-  periodStart: Date,
-  payDate: Date,
-  sortedRates: NormalizedRate[],
-  sortedReferenceRates: NormalizedReferenceRate[],
-  isFloatRate: boolean
-): Date {
-  const nextRateChange = sortedRates.find(rate => rate.startDate > periodStart);
-  let nextChangeDate = nextRateChange ? nextRateChange.startDate : payDate;
-
-  if (isFloatRate) {
-    const nextReferenceRateChange = sortedReferenceRates.find(rate => rate.date > periodStart);
-    if (nextReferenceRateChange && nextReferenceRateChange.date < nextChangeDate) {
-      nextChangeDate = nextReferenceRateChange.date;
-    }
-  }
-
-  if (nextChangeDate > payDate) {
-    nextChangeDate = payDate;
-  }
-
-  if (nextChangeDate <= periodStart) {
-    nextChangeDate = payDate;
-  }
-
-  return nextChangeDate;
-}
-
 function calculatePeriodInterest(
   startDate: Date,
   endDate: Date,
   principal: number,
-  sortedRates: NormalizedRate[],
-  sortedReferenceRates: NormalizedReferenceRate[]
+  timeline: RateTimeline
 ): { totalInterest: number; rateBreakdown: string } {
   let periodStart = startDate;
   let totalInterest = 0;
@@ -126,15 +57,8 @@ function calculatePeriodInterest(
   const daysPerYear = INTEREST_CALCULATION.DAYS_PER_YEAR;
 
   while (periodStart < endDate) {
-    const annualRate = calculateEffectiveRate(periodStart, sortedRates, sortedReferenceRates);
-    const activeRate = findActiveRate(periodStart, sortedRates);
-    const nextChangeDate = findNextRateChangeDate(
-      periodStart,
-      endDate,
-      sortedRates,
-      sortedReferenceRates,
-      activeRate.type === 'float'
-    );
+    const annualRate = timeline.effectiveRate(periodStart);
+    const nextChangeDate = timeline.nextChangeDate(periodStart, endDate);
     const daysInSegment = differenceInCalendarDays(nextChangeDate, periodStart);
 
     if (daysInSegment > 0) {
@@ -176,11 +100,9 @@ function allocatePayment(
 function buildSchedule(
   loan: Loan,
   payments: Payment[],
-  referenceRates: ReferenceRate[]
+  timeline: RateTimeline
 ): PaymentLog[] {
   const sortedPayments = payments.toSorted((a, b) => a.date.getTime() - b.date.getTime());
-  const sortedRates = normalizeRates(loan.rates);
-  const sortedReferenceRates = normalizeReferenceRates(referenceRates);
 
   let currentPrincipal = loan.principal;
   let lastDate = startOfDay(loan.startDate);
@@ -207,8 +129,7 @@ function buildSchedule(
       lastDate,
       payDate,
       currentPrincipal,
-      sortedRates,
-      sortedReferenceRates
+      timeline
     );
     const allocation = allocatePayment(payment.amount, totalInterest, unpaidInterest);
 
@@ -233,23 +154,10 @@ function buildSchedule(
   return logs;
 }
 
-function getCurrentRateDisplay(loan: Loan, asOfDate: Date): string {
-  const sortedRates = loan.rates.toSorted((a, b) => a.startDate.getTime() - b.startDate.getTime());
-  const currentRate = sortedRates.reduce(
-    (previous, current) => (current.startDate <= asOfDate ? current : previous),
-    sortedRates[0]
-  );
-  const baseText = currentRate.type === 'fixed'
-    ? `${currentRate.value}%`
-    : `MRR ${currentRate.value >= 0 ? '+' : ''}${currentRate.value}%`;
-
-  return loan.rates.length > 1 ? `${baseText} (Variable)` : baseText;
-}
-
 function buildSummary(
-  loan: Loan,
   payments: Payment[],
   schedule: PaymentLog[],
+  timeline: RateTimeline,
   asOfDate: Date
 ): LoanProjectionSummary {
   const currentStatus = schedule[schedule.length - 1];
@@ -262,16 +170,15 @@ function buildSummary(
     totalPaid,
     totalInterest,
     interestPercentage,
-    currentRateDisplay: getCurrentRateDisplay(loan, asOfDate),
+    currentRateDisplay: timeline.displayAsOf(asOfDate),
     paymentCount: payments.length
   };
 }
 
 function calculatePayoffPrediction(
-  loan: Loan,
   payments: Payment[],
   currentBalance: number,
-  referenceRates: ReferenceRate[],
+  timeline: RateTimeline,
   asOfDate: Date
 ): PayoffPrediction | null {
   if (payments.length < PREDICTION.MIN_CONFIDENCE_PAYMENTS || currentBalance <= 0) {
@@ -297,9 +204,7 @@ function calculatePayoffPrediction(
     ? totalDaysBetween / (paymentDates.length - 1)
     : 30;
 
-  const sortedRates = normalizeRates(loan.rates);
-  const sortedReferenceRates = normalizeReferenceRates(referenceRates);
-  const currentRate = calculateEffectiveRate(asOfDate, sortedRates, sortedReferenceRates);
+  const currentRate = timeline.effectiveRate(asOfDate);
   const dailyRate = currentRate / DAYS_IN_YEAR / 100;
 
   let balance = currentBalance;
@@ -361,13 +266,13 @@ export function buildLoanProjection(
     throw new Error('Loan projection requires at least one rate segment');
   }
 
-  const schedule = buildSchedule(loan, payments, referenceRates);
-  const summary = buildSummary(loan, payments, schedule, asOfDate);
+  const timeline = createRateTimeline(loan.rates, referenceRates);
+  const schedule = buildSchedule(loan, payments, timeline);
+  const summary = buildSummary(payments, schedule, timeline, asOfDate);
   const payoffPrediction = calculatePayoffPrediction(
-    loan,
     payments,
     summary.remainingPrincipal,
-    referenceRates,
+    timeline,
     asOfDate
   );
 

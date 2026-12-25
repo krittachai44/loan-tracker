@@ -20,6 +20,9 @@ _Avoid_: rate change, tier
 A dated market rate (MRR) used as the base for floating **Rate Segments**.
 _Avoid_: base rate
 
+**Effective Rate**:
+The fixed rate or Reference Rate plus spread that applies to a **Loan** on a given date.
+
 **Loan projection**:
 The combined result of projecting a **Loan** as of a date: its schedule entries, summary totals, current-rate display, and payoff prediction.
 _Avoid_: amortization schedule, loan calculation, loan series
