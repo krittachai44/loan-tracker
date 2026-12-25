@@ -10,7 +10,7 @@ import { formatCurrency } from '../utils';
 
 interface PaymentTableRowProps {
   log: PaymentLog;
-  installmentNumber: number | null;
+  installmentNumber: number;
   onEdit: (paymentId: number) => void;
   onDelete: (paymentId: number) => void;
 }
@@ -23,7 +23,7 @@ export const PaymentTableRow: React.FC<PaymentTableRowProps> = ({
 }) => {
   return (
     <TableRow hover>
-      <TableCell align="right">{installmentNumber ?? '-'}</TableCell>
+      <TableCell align="right">{installmentNumber}</TableCell>
       <TableCell>
         <Typography variant="body2" fontWeight={500}>
           {format(log.date, 'dd/MM/yyyy')}

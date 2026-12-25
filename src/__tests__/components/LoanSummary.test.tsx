@@ -40,6 +40,11 @@ describe('LoanSummary extra-payment scenario', () => {
     const user = userEvent.setup();
     render(<LoanSummary loan={loan} projection={projection} />);
 
+    const scenarioToggle = screen.getByRole('button', { name: /Extra-payment scenario/i });
+    expect(scenarioToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('textbox', { name: 'Extra recurring payment' })).not.toBeInTheDocument();
+    await user.click(scenarioToggle);
+
     const input = screen.getByRole('textbox', { name: 'Extra recurring payment' });
     await user.type(input, '1000');
 

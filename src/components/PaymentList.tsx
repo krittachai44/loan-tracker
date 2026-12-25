@@ -7,7 +7,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
-import { addMonths, differenceInCalendarMonths, startOfDay } from 'date-fns';
+import { addDays, addMonths, differenceInCalendarMonths, startOfDay } from 'date-fns';
 import type { PaymentLog } from '../domain/loanProjection';
 import type { Payment } from '../types';
 import { paymentRepository } from '../services';
@@ -26,10 +26,22 @@ interface PaymentListProps {
   installmentPeriodStartDate: Date;
 }
 
-function getInstallmentNumber(paymentDate: Date, firstPeriodStartDate: Date): number | null {
+const FIRST_OF_MONTH_PERIOD_LENGTH_DAYS = 25;
+
+function getInstallmentNumber(paymentDate: Date, firstPeriodStartDate: Date): number {
   const paymentDay = startOfDay(paymentDate);
   const firstPeriodStart = startOfDay(firstPeriodStartDate);
-  if (paymentDay < firstPeriodStart) return null;
+  if (paymentDay < firstPeriodStart) return 1;
+
+  if (firstPeriodStart.getDate() === 1) {
+    // The first period ends on the 25th; recurring periods start on the 26th.
+    const nextPeriodStart = addDays(firstPeriodStart, FIRST_OF_MONTH_PERIOD_LENGTH_DAYS);
+    if (paymentDay < nextPeriodStart) return 1;
+
+    const monthOffset = differenceInCalendarMonths(paymentDay, nextPeriodStart);
+    const candidatePeriodStart = addMonths(nextPeriodStart, monthOffset);
+    return monthOffset + (paymentDay < candidatePeriodStart ? 1 : 2);
+  }
 
   const monthOffset = differenceInCalendarMonths(paymentDay, firstPeriodStart);
   const candidatePeriodStart = addMonths(firstPeriodStart, monthOffset);
@@ -251,7 +263,7 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, mb: 1.5 }}>
                   <Box>
                     <Typography variant="caption" color="textSecondary">
-                      {installmentNumber !== null ? `Installment ${installmentNumber}` : 'Payment'}
+                      {`Installment ${installmentNumber}`}
                     </Typography>
                     <Typography variant="subtitle2" fontWeight={700}>
                       {log.date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })}

@@ -151,6 +151,11 @@ export const LoanDetailsManager: React.FC<LoanDetailsManagerProps> = ({ loan }) 
               label="First installment period starts"
               required
             />
+            <Typography variant="caption" color="textSecondary" sx={{ mt: 0.5, display: 'block' }}>
+              {state.isoInstallmentPeriodStartDate.endsWith('-01')
+                ? 'The first period ends on the 25th; later periods start on the 26th.'
+                : 'Monthly installment periods roll over on this date.'}
+            </Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 2, pt: 1 }}>
             <Button variant="ghost" sx={{ flex: 1 }} onClick={cancelEdit}>

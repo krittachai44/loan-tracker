@@ -178,7 +178,9 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
               required
             />
             <Typography variant="caption" color="textSecondary" sx={{ mt: 0.5, display: 'block' }}>
-              The date used to anchor monthly installment periods
+              {installmentPeriodStartDate.endsWith('-01')
+                ? 'The first period ends on the 25th; later periods start on the 26th.'
+                : 'Monthly installment periods roll over on this date.'}
             </Typography>
           </Box>
 

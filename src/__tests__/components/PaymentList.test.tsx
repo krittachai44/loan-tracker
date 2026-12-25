@@ -169,6 +169,32 @@ describe('PaymentList', () => {
     ]);
   });
 
+  it('keeps early payments in installment one and advances after the first period ends', () => {
+    render(
+      <PaymentList
+        logs={[
+          paymentLog(new Date(2022, 11, 27), 1),
+          paymentLog(new Date(2023, 0, 1), 2),
+          paymentLog(new Date(2023, 0, 25), 3),
+          paymentLog(new Date(2023, 0, 26), 4),
+          paymentLog(new Date(2023, 1, 1), 5),
+        ]}
+        installmentPeriodStartDate={new Date(2023, 0, 1)}
+      />
+    );
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
+      '2',
+      '2',
+      '1',
+      '1',
+      '1',
+    ]);
+    const mobileHistory = screen.getByRole('list', { name: 'Mobile payment history' });
+    expect(within(mobileHistory).getAllByText('Installment 1')).toHaveLength(3);
+  });
+
   it('only deletes a payment after activating the confirmation button', async () => {
     const user = userEvent.setup();
     render(
