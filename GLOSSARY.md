@@ -24,8 +24,11 @@ _Avoid_: base rate
 The fixed rate or Reference Rate plus spread that applies to a **Loan** on a given date.
 
 **Loan projection**:
-The combined result of projecting a **Loan** as of a date: its schedule entries, summary totals, current-rate display, and payoff prediction.
+The combined result of projecting a **Loan** as of a date: its schedule entries, summary totals, payment log, current-rate display, and payoff prediction.
 _Avoid_: amortization schedule, loan calculation, loan series
+
+**Payment log**:
+The dated **Payment** entries derived from a **Loan projection** schedule.
 
 **Payoff prediction**:
 An estimate of how long a **Loan** will take to repay and its confidence, based on recent **Payments**.

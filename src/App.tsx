@@ -45,8 +45,6 @@ function App() {
     return <SetupLayout />;
   }
 
-  const paymentLogs = projection.schedule.filter(s => s.isPayment);
-
   return (
     <Fade in timeout={600}>
       <Box sx={{ 
@@ -65,7 +63,7 @@ function App() {
               <Grid2 size={{ xs: 12, lg: 8 }}>
                 <Stack spacing={3}>
                   <LoanGraph data={projection.schedule} />
-                  <PaymentList logs={paymentLogs} />
+                  <PaymentList logs={projection.paymentLogs} />
                 </Stack>
               </Grid2>
 
