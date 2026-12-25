@@ -29,6 +29,9 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
 
   return createPortal(
     <Box
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
       sx={{
         position: 'fixed',
         inset: 0,

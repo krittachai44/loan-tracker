@@ -9,14 +9,17 @@ import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { DatePicker } from './ui/DatePicker';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/Card';
+import { Modal } from './ui/Modal';
 import { useNumericInput } from '../hooks';
 import { getCurrentISODate } from '../utils/date';
+import type { ReferenceRate } from '../types';
 
 export const MRRManager: React.FC = () => {
   const rates = useLiveQuery(() => db.referenceRates.orderBy('date').reverse().toArray());
   const isoNow = getCurrentISODate();
   const [isoDate, setIsoDate] = React.useState(isoNow);
   const [rate, setRate] = React.useState('');
+  const [deletingRate, setDeletingRate] = React.useState<ReferenceRate | null>(null);
   const { handleKeyDown, handlePaste } = useNumericInput({ allowDecimal: true });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,16 +36,24 @@ export const MRRManager: React.FC = () => {
     setRate('');
   };
 
-  const handleDelete = async (id: number) => {
-    await referenceRateRepository.delete(id);
+  const confirmDelete = async () => {
+    if (deletingRate?.id == null) return;
+
+    try {
+      await referenceRateRepository.delete(deletingRate.id);
+      setDeletingRate(null);
+    } catch (error) {
+      console.error('Failed to delete MRR reference rate:', error);
+    }
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Reference Rates (MRR)</CardTitle>
-      </CardHeader>
-      <CardContent>
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>Reference Rates (MRR)</CardTitle>
+        </CardHeader>
+        <CardContent>
         <Box
           component="form"
           onSubmit={handleSubmit}
@@ -86,8 +97,9 @@ export const MRRManager: React.FC = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => r.id && handleDelete(r.id)}
+                onClick={() => setDeletingRate(r)}
                 color="error"
+                aria-label={`Delete MRR for ${format(r.date, 'dd/MM/yyyy')}`}
                 sx={{ minWidth: 24, minHeight: 24, p: 0 }}
               >
                 x
@@ -98,7 +110,31 @@ export const MRRManager: React.FC = () => {
             <Typography variant="caption" color="textSecondary" sx={{ textAlign: 'center', py: 1 }}>No reference rates defined.</Typography>
           )}
         </Box>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+
+      <Modal
+        isOpen={deletingRate != null}
+        onClose={() => setDeletingRate(null)}
+        title="Delete MRR"
+      >
+        {deletingRate && (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Typography>
+              Delete the MRR reference rate for {format(deletingRate.date, 'dd/MM/yyyy')} at {deletingRate.rate.toFixed(2)}%?
+              {' '}This can alter floating-rate loan projections.
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
+              <Button variant="outline" onClick={() => setDeletingRate(null)}>
+                Cancel
+              </Button>
+              <Button variant="contained" color="error" onClick={confirmDelete}>
+                Delete
+              </Button>
+            </Box>
+          </Box>
+        )}
+      </Modal>
+    </>
   );
 };
