@@ -43,7 +43,17 @@ export const MRRManager: React.FC = () => {
         <CardTitle>Reference Rates (MRR)</CardTitle>
       </CardHeader>
       <CardContent>
-        <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', gap: 2, alignItems: 'flex-end', mb: 2 }}>
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr) minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr) auto' },
+            gap: 2,
+            alignItems: 'flex-end',
+            mb: 2
+          }}
+        >
           <Box sx={{ flex: 1 }}>
             <Typography variant="caption" color="textSecondary">Effective Date</Typography>
             <DatePicker
@@ -65,7 +75,7 @@ export const MRRManager: React.FC = () => {
               size="small"
             />
           </Box>
-          <Button type="submit" size="sm">Add</Button>
+          <Button type="submit" size="sm" sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}>Add</Button>
         </Box>
 
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 240, overflowY: 'auto' }}>

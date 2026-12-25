@@ -4,6 +4,7 @@ import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import useTheme from '@mui/material/styles/useTheme';
 import {
   AreaChart,
   Area,
@@ -12,7 +13,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend
 } from 'recharts';
 import { format, subMonths } from 'date-fns';
 import TrendingDownOutlined from '@mui/icons-material/TrendingDownOutlined';
@@ -27,6 +27,7 @@ type TimePeriod = 'all' | '1y' | '6m' | '3m' | '1m';
 
 export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
   const [period, setPeriod] = React.useState<TimePeriod>('all');
+  const theme = useTheme();
 
   // Filter data based on selected period
   const filteredData = (() => {
@@ -73,15 +74,11 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
     <Paper
       elevation={0}
       sx={{
-        p: 3,
-        borderRadius: 3,
+        p: { xs: 2, sm: 3 },
+        borderRadius: '18px',
         border: '1px solid',
-        borderColor: 'rgba(148, 163, 184, 0.1)',
-        transition: 'all 0.2s ease-in-out',
-        '&:hover': {
-          borderColor: 'rgba(99, 102, 241, 0.2)',
-          boxShadow: '0 4px 12px rgba(99, 102, 241, 0.08)'
-        }
+        borderColor: 'divider',
+        backgroundColor: 'background.paper',
       }}
     >
       {/* Header */}
@@ -91,13 +88,12 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
             sx={{
               width: 36,
               height: 36,
-              borderRadius: 2,
-              background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+              borderRadius: '12px',
+              backgroundColor: 'rgba(35, 122, 97, 0.09)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'white',
-              boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)'
+              color: 'primary.main'
             }}
           >
             <TrendingDownOutlined sx={{ fontSize: 20 }} />
@@ -106,7 +102,7 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
             <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: 1.3 }}>
               Loan Progress
             </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
               Track your principal reduction over time
             </Typography>
           </Box>
@@ -120,12 +116,13 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
           size="small"
           sx={{
             '& .MuiToggleButton-root': {
-              px: 2,
+              px: { xs: 1.1, sm: 1.5 },
               py: 0.75,
-              fontSize: '0.8125rem',
+              fontSize: '0.78rem',
               fontWeight: 600,
               textTransform: 'none',
-              border: '1px solid rgba(148, 163, 184, 0.2)',
+              border: '1px solid',
+              borderColor: 'divider',
               '&.Mui-selected': {
                 backgroundColor: 'primary.main',
                 color: 'white',
@@ -136,15 +133,15 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
             }
           }}
         >
+          <ToggleButton value="1m">1M</ToggleButton>
           <ToggleButton value="3m">3M</ToggleButton>
           <ToggleButton value="6m">6M</ToggleButton>
-          <ToggleButton value="1y">1Y</ToggleButton>
           <ToggleButton value="all">All</ToggleButton>
         </ToggleButtonGroup>
       </Box>
 
       {/* Chart */}
-      <Box sx={{ height: 400, width: '100%', mt: 2 }}>
+      <Box sx={{ height: { xs: 280, sm: 340 }, width: '100%', mt: 1 }}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={chartData}
@@ -157,20 +154,20 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
           >
             <defs>
               <linearGradient id="colorBalance" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                <stop offset="5%" stopColor={theme.palette.primary.main} stopOpacity={0.27} />
+                <stop offset="95%" stopColor={theme.palette.primary.main} stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
-              stroke="rgba(148, 163, 184, 0.2)"
+              stroke={theme.palette.divider}
             />
             <XAxis
               dataKey="index"
-              tick={{ fontSize: 12, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: theme.palette.text.secondary }}
               tickLine={false}
-              axisLine={{ stroke: 'rgba(148, 163, 184, 0.2)' }}
+              axisLine={{ stroke: theme.palette.divider }}
               dy={8}
               tickFormatter={(value) => {
                 const item = chartData[value];
@@ -178,18 +175,19 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
               }}
             />
             <YAxis
-              tick={{ fontSize: 12, fill: '#64748b' }}
+              tick={{ fontSize: 11, fill: theme.palette.text.secondary }}
               tickLine={false}
-              axisLine={{ stroke: 'rgba(148, 163, 184, 0.2)' }}
+              axisLine={{ stroke: theme.palette.divider }}
               tickFormatter={(value) => `${value.toLocaleString()}`}
               dx={-8}
             />
             <Tooltip
               contentStyle={{
                 borderRadius: '12px',
-                border: '1px solid rgba(148, 163, 184, 0.1)',
-                boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                border: `1px solid ${theme.palette.divider}`,
+                boxShadow: '0 10px 24px rgba(18, 35, 29, 0.12)',
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
                 backdropFilter: 'blur(8px)'
               }}
               labelFormatter={(label, payload) => {
@@ -210,18 +208,11 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
                   : ['', '']
               }
             />
-            <Legend
-              wrapperStyle={{
-                paddingTop: '20px',
-                fontSize: '0.875rem',
-                fontWeight: 600
-              }}
-            />
             <Area
               type="monotone"
               dataKey="balance"
-              stroke="#6366f1"
-              strokeWidth={2.5}
+              stroke={theme.palette.primary.main}
+              strokeWidth={2.75}
               fillOpacity={1}
               fill="url(#colorBalance)"
               name="Remaining Principal"

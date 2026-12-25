@@ -1,42 +1,107 @@
 #root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  min-height: 100vh;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+.app-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(201, 222, 209, 0.32), transparent 34rem),
+    var(--app-background);
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
+.app-shell-dark {
+  --app-background: #17231e;
+  --app-ink: #e6eee8;
+  --app-muted: #a4b2a8;
+  --app-border: #34443a;
+}
+
+.app-shell-dark .dashboard-date {
+  background: rgba(31, 45, 37, 0.8);
+}
+
+.dashboard-content {
+  width: min(100% - 48px, 1360px);
+  margin-inline: auto;
+  padding-block: 42px 72px;
+}
+
+.dashboard-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.dashboard-intro h1 {
+  margin: 0;
+  color: var(--app-ink);
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.dashboard-intro p {
+  max-width: 34rem;
+  margin: 10px 0 0;
+  color: var(--app-muted);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.dashboard-date {
+  flex: 0 0 auto;
+  padding: 11px 15px;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--app-muted);
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+
+.dashboard-layout {
+  align-items: flex-start;
+}
+
+.dashboard-main-column,
+.dashboard-side-column {
+  min-width: 0;
+}
+
+.dashboard-main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.dashboard-side-column {
+  position: sticky;
+  top: 96px;
+}
+
+@media (max-width: 1199px) {
+  .dashboard-side-column {
+    position: static;
   }
-  to {
-    transform: rotate(360deg);
+}
+
+@media (max-width: 640px) {
+  .dashboard-content {
+    width: min(100% - 28px, 1360px);
+    padding-block: 28px 48px;
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
+  .dashboard-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
   }
-}
 
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
+  .dashboard-date {
+    padding: 8px 12px;
+  }
 }

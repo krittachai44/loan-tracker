@@ -14,9 +14,9 @@ interface DashboardSidebarProps {
 export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({ loan }) => {
   return (
     <Stack spacing={3}>
+      <PaymentForm loanId={loan.id!} />
       <LoanDetailsManager loan={loan} />
       <LoanRateManager loan={loan} />
-      <PaymentForm loanId={loan.id!} />
       <MRRManager />
       <InfoCard />
     </Stack>

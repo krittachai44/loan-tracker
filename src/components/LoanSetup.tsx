@@ -182,7 +182,7 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
                 key={index}
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: '140px 1fr 180px 40px',
+                  gridTemplateColumns: { xs: 'minmax(0, 1fr) minmax(0, 1fr) 40px', sm: '140px minmax(0, 1fr) 180px 40px' },
                   gap: 2,
                   mb: 2,
                   alignItems: 'end'
@@ -215,7 +215,7 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
                   />
                 </Box>
 
-                <Box>
+                <Box sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' }, gridRow: { xs: 2, sm: 'auto' } }}>
                   <Typography variant="caption" component="label" display="block" gutterBottom color="textSecondary">
                     Effective Date
                   </Typography>
@@ -233,7 +233,7 @@ export const LoanSetup: React.FC<LoanSetupProps> = ({ onComplete }) => {
                   onClick={() => removeRate(index)}
                   disabled={rates.length <= 1}
                   color="error"
-                  sx={{ minWidth: 40 }}
+                  sx={{ minWidth: 40, gridColumn: { xs: 3, sm: 'auto' }, gridRow: { xs: 1, sm: 'auto' } }}
                 >
                   ×
                 </Button>

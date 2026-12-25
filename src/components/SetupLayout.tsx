@@ -86,7 +86,7 @@ export const SetupLayout: React.FC = () => {
                 sx={{
                   color: 'primary.main',
                   '&:hover': {
-                    backgroundColor: 'rgba(99, 102, 241, 0.08)'
+                    backgroundColor: 'rgba(35, 122, 97, 0.08)'
                   }
                 }}
               >
@@ -142,7 +142,7 @@ export const SetupLayout: React.FC = () => {
               width: 40,
               height: 40,
               borderRadius: 2,
-              backgroundColor: 'rgba(99, 102, 241, 0.1)',
+              backgroundColor: 'rgba(35, 122, 97, 0.1)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
