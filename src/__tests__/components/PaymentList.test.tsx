@@ -15,6 +15,30 @@ const paymentLog = (date: Date, paymentId: number): PaymentLog => ({
 });
 
 describe('PaymentList', () => {
+  it('shows an empty state until the first payment is recorded', () => {
+    const { rerender } = render(
+      <PaymentList
+        logs={[]}
+        installmentPeriodStartDate={new Date(2024, 0, 1)}
+      />
+    );
+
+    expect(
+      screen.getByText('No payments recorded yet. Record the first payment using Add Payment.')
+    ).toBeInTheDocument();
+
+    rerender(
+      <PaymentList
+        logs={[paymentLog(new Date(2024, 0, 1), 1)]}
+        installmentPeriodStartDate={new Date(2024, 0, 1)}
+      />
+    );
+
+    expect(
+      screen.queryByText('No payments recorded yet. Record the first payment using Add Payment.')
+    ).not.toBeInTheDocument();
+  });
+
   it('renders payments as labeled mobile cards', () => {
     render(
       <PaymentList

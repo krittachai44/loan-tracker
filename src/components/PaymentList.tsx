@@ -208,6 +208,24 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
             </Table>
           </TableContainer>
 
+          {history.length === 0 && logs.length === 0 && (
+            <Box
+              role="status"
+              sx={{
+                border: 1,
+                borderColor: 'divider',
+                borderRadius: 2,
+                px: 2,
+                py: 3,
+                textAlign: 'center'
+              }}
+            >
+              <Typography variant="body2" color="textSecondary">
+                No payments recorded yet. Record the first payment using Add Payment.
+              </Typography>
+            </Box>
+          )}
+
           <Box
             component="ul"
             aria-label="Mobile payment history"
