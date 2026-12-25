@@ -4,6 +4,7 @@ import Typography from '@mui/material/Typography';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 import Dialog from '@mui/material/Dialog';
 import DialogTitle from '@mui/material/DialogTitle';
 import DialogContent from '@mui/material/DialogContent';
@@ -117,18 +118,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ loanName, loan, hideAction
           </IconButton>
 
           {!hideActions && (
-            <IconButton
-              onClick={handleResetClick}
-              size="small"
-              sx={{
-                color: 'error.main',
-                '&:hover': {
-                  backgroundColor: 'rgba(239, 68, 68, 0.08)'
-                }
-              }}
-            >
-              <RefreshOutlined fontSize="small" />
-            </IconButton>
+            <Tooltip title="Reset all data" arrow>
+              <IconButton
+                onClick={handleResetClick}
+                size="small"
+                aria-label="Reset all data"
+                sx={{
+                  color: 'error.main',
+                  '&:hover': {
+                    backgroundColor: 'rgba(239, 68, 68, 0.08)'
+                  }
+                }}
+              >
+                <RefreshOutlined fontSize="small" />
+              </IconButton>
+            </Tooltip>
           )}
 
           {actions}

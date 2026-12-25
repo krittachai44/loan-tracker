@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Alert from '@mui/material/Alert';
@@ -24,6 +24,18 @@ export const PaymentForm = ({ loanId, initialPayment, onComplete }: PaymentFormP
   });
   const date = useDateInput(initialPayment?.date);
   const [note, setNote] = useState(initialPayment?.note || '');
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const amountInputRef = useRef<HTMLInputElement>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
+
+  const amountError = !amount.value
+    ? 'Amount is required'
+    : !amount.isValid
+      ? amount.error ?? 'Enter a valid amount'
+      : amount.numericValue <= 0
+        ? 'Amount must be greater than zero'
+        : undefined;
+  const dateError = date.isoDate ? undefined : 'Date is required';
 
   // Retrieve stable functions for effect dependencies
   const { setNumericValue: setAmountValue, reset: resetAmount } = amount;
@@ -45,7 +57,17 @@ export const PaymentForm = ({ loanId, initialPayment, onComplete }: PaymentFormP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!amount.isValid || !amount.numericValue || !date.isoDate) return;
+    if (amountError || dateError) {
+      setShowValidationErrors(true);
+      if (amountError) {
+        amountInputRef.current?.focus();
+      } else {
+        dateInputRef.current?.focus();
+      }
+      return;
+    }
+
+    setShowValidationErrors(false);
 
     try {
       const payload = {
@@ -77,18 +99,27 @@ export const PaymentForm = ({ loanId, initialPayment, onComplete }: PaymentFormP
         <CardTitle>{initialPayment ? 'Edit Payment' : 'Add Payment'}</CardTitle>
       </CardHeader>
       <CardContent>
-        <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {amount.error && amount.value && (
-            <Alert severity="error">{amount.error}</Alert>
+        <Box component="form" noValidate onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {((showValidationErrors && amountError) || (amount.error && amount.value)) && (
+            <Alert id="payment-amount-error" severity="error">
+              {amountError ?? amount.error}
+            </Alert>
           )}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
             <AmountInput
+              inputRef={amountInputRef}
               label="Amount"
               value={amount.value}
               onChange={amount.setValue}
               required
               size="small"
-              error={!amount.isValid && !!amount.value}
+              error={(showValidationErrors && !!amountError) || (!amount.isValid && !!amount.value)}
+              inputProps={{
+                'aria-label': 'Amount',
+                'aria-describedby': (showValidationErrors && amountError) || (amount.error && amount.value)
+                  ? 'payment-amount-error'
+                  : undefined
+              }}
             />
             <Box>
               <Typography variant="caption" component="label" display="block" gutterBottom>
@@ -98,6 +129,9 @@ export const PaymentForm = ({ loanId, initialPayment, onComplete }: PaymentFormP
                 value={date.isoDate}
                 onChange={date.setIsoDate}
                 required
+                inputRef={dateInputRef}
+                error={showValidationErrors && !!dateError}
+                helperText={showValidationErrors ? dateError : undefined}
               />
             </Box>
           </Box>
@@ -113,7 +147,7 @@ export const PaymentForm = ({ loanId, initialPayment, onComplete }: PaymentFormP
               size="small"
             />
           </Box>
-          <Button type="submit" fullWidth disabled={!amount.isValid}>
+          <Button type="submit" fullWidth>
             {initialPayment ? 'Update Payment' : 'Record Payment'}
           </Button>
         </Box>
