@@ -59,7 +59,7 @@ export const MRRManager: React.FC = () => {
           onSubmit={handleSubmit}
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: 'minmax(0, 1fr) minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr) auto' },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'minmax(0, 1fr) minmax(0, 1fr) auto' },
             gap: 2,
             alignItems: 'flex-end',
             mb: 2

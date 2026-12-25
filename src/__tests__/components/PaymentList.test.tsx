@@ -1,8 +1,27 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { PaymentList } from '../../components/PaymentList';
 import type { PaymentLog } from '../../domain/loanProjection';
 import { formatCurrency } from '../../utils';
+
+const { deletePayment } = vi.hoisted(() => ({
+  deletePayment: vi.fn(async () => undefined),
+}));
+
+vi.mock('../../services', () => ({
+  paymentRepository: {
+    delete: deletePayment,
+  },
+}));
+
+vi.mock('../../db', () => ({
+  db: {
+    payments: {
+      get: vi.fn(),
+    },
+  },
+}));
 
 const paymentLog = (date: Date, paymentId: number): PaymentLog => ({
   date,
@@ -16,6 +35,10 @@ const paymentLog = (date: Date, paymentId: number): PaymentLog => ({
 });
 
 describe('PaymentList', () => {
+  beforeEach(() => {
+    deletePayment.mockClear();
+  });
+
   it('uses two decimal places for desktop and mobile monetary values', () => {
     const log: PaymentLog = {
       date: new Date(2024, 0, 1),
@@ -51,6 +74,7 @@ describe('PaymentList', () => {
     expect(
       screen.getByText('No payments recorded yet. Record the first payment using Add Payment.')
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Record Payment' })).toBeInTheDocument();
 
     rerender(
       <PaymentList
@@ -62,6 +86,30 @@ describe('PaymentList', () => {
     expect(
       screen.queryByText('No payments recorded yet. Record the first payment using Add Payment.')
     ).not.toBeInTheDocument();
+  });
+
+  it('scrolls to and focuses the add payment form from the empty state', async () => {
+    const user = userEvent.setup();
+    const addPayment = document.createElement('div');
+    addPayment.id = 'add-payment';
+    const input = document.createElement('input');
+    addPayment.appendChild(input);
+    document.body.appendChild(addPayment);
+    const scrollIntoView = vi.fn();
+    addPayment.scrollIntoView = scrollIntoView;
+
+    render(
+      <PaymentList
+        logs={[]}
+        installmentPeriodStartDate={new Date(2024, 0, 1)}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Record Payment' }));
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+    expect(document.activeElement).toBe(input);
+
+    addPayment.remove();
   });
 
   it('renders payments as labeled mobile cards', () => {
@@ -119,5 +167,28 @@ describe('PaymentList', () => {
       '1',
       '1',
     ]);
+  });
+
+  it('only deletes a payment after activating the confirmation button', async () => {
+    const user = userEvent.setup();
+    render(
+      <PaymentList
+        logs={[paymentLog(new Date(2024, 0, 1), 1)]}
+        installmentPeriodStartDate={new Date(2024, 0, 1)}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { name: 'Del' })[0]);
+    expect(screen.getByRole('dialog', { name: 'Delete Payment' })).toBeInTheDocument();
+
+    await user.keyboard('{Enter}');
+    expect(deletePayment).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Delete Payment' })).not.toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: 'Del' })[0]);
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(deletePayment).toHaveBeenCalledWith(1);
   });
 });

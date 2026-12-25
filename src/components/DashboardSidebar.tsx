@@ -1,4 +1,5 @@
 import * as React from 'react';
+import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import { LoanDetailsManager } from './LoanDetailsManager';
 import { LoanRateManager } from './LoanRateManager';
@@ -14,7 +15,9 @@ interface DashboardSidebarProps {
 export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({ loan }) => {
   return (
     <Stack spacing={3}>
-      <PaymentForm loanId={loan.id!} />
+      <Box id="add-payment">
+        <PaymentForm loanId={loan.id!} />
+      </Box>
       <LoanDetailsManager loan={loan} />
       <LoanRateManager loan={loan} />
       <MRRManager />

@@ -196,17 +196,26 @@ export const LoanGraph: React.FC<LoanGraphProps> = ({ data }) => {
                 }
                 return String(label);
               }}
-              formatter={(value: number | undefined) => 
-                value !== undefined 
-                  ? [
-                      value.toLocaleString(undefined, { 
-                        minimumFractionDigits: 2, 
-                        maximumFractionDigits: 2 
-                      }),
-                      'Remaining Principal'
-                    ]
-                  : ['', '']
-              }
+              formatter={(value) => {
+                const numericValue =
+                  typeof value === 'number'
+                    ? value
+                    : typeof value === 'string' && value.trim() !== ''
+                      ? Number(value)
+                      : undefined;
+
+                if (numericValue === undefined || Number.isNaN(numericValue)) {
+                  return ['', ''];
+                }
+
+                return [
+                  numericValue.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }),
+                  'Remaining Principal',
+                ];
+              }}
             />
             <Area
               type="monotone"

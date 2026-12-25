@@ -84,20 +84,6 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
     }
   }, [deletingPaymentId]);
 
-  // Handle keyboard shortcuts for delete confirmation modal
-  React.useEffect(() => {
-    if (!deletingPaymentId) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        confirmDelete();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [deletingPaymentId, confirmDelete]);
-
   return (
     <>
       <Card>
@@ -224,6 +210,17 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
               <Typography variant="body2" color="textSecondary">
                 No payments recorded yet. Record the first payment using Add Payment.
               </Typography>
+              <Button
+                size="sm"
+                onClick={() => {
+                  const addPayment = document.getElementById('add-payment');
+                  addPayment?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+                  addPayment?.querySelector<HTMLInputElement>('input')?.focus();
+                }}
+                sx={{ display: { xs: 'inline-flex', sm: 'none' }, mt: 1.5 }}
+              >
+                Record Payment
+              </Button>
             </Box>
           )}
 
