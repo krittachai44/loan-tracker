@@ -1,9 +1,9 @@
 import Box from '@mui/material/Box';
-import Container from '@mui/material/Container';
 import Grid2 from '@mui/material/Grid2';
 import Stack from '@mui/material/Stack';
 import Fade from '@mui/material/Fade';
 import CircularProgress from '@mui/material/CircularProgress';
+import Typography from '@mui/material/Typography';
 import { SetupLayout } from './components/SetupLayout';
 import { AppHeader } from './components/AppHeader';
 import { LoanSummary } from './components/LoanSummary';
@@ -12,6 +12,8 @@ import { LoanGraph } from './components/LoanGraph';
 import { DashboardSidebar } from './components/DashboardSidebar';
 import { useLoanData } from './hooks';
 import { LOADING_MESSAGES } from './constants';
+import { useThemeMode } from './ThemeContext';
+import './App.css';
 
 // Loading component
 const LoadingState = () => (
@@ -34,6 +36,7 @@ const LoadingState = () => (
 
 function App() {
   const { activeLoan, projection, isLoading } = useLoanData();
+  const { mode } = useThemeMode();
 
   // Show loading state
   if (isLoading) {
@@ -47,33 +50,42 @@ function App() {
 
   return (
     <Fade in timeout={600}>
-      <Box sx={{ 
-        minHeight: '100vh', 
-        backgroundColor: 'background.default',
-        pb: 8
-      }}>
+      <Box className={`app-shell app-shell-${mode}`}>
         <AppHeader loanName={activeLoan.name} loan={activeLoan} />
 
-        <Container maxWidth="xl" sx={{ py: 4 }}>
-          <Stack spacing={4}>
+        <Box component="main" className="dashboard-content">
+          <Box className="dashboard-intro">
+            <Box>
+              <Typography component="h1">Your loan, in focus</Typography>
+              <Typography component="p">
+                A clear view of your balance, payments, and progress.
+              </Typography>
+            </Box>
+            <Box className="dashboard-date">
+              {new Intl.DateTimeFormat(undefined, {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              }).format(new Date())}
+            </Box>
+          </Box>
+
+          <Stack spacing={3.5}>
             <LoanSummary loan={activeLoan} projection={projection} />
 
-            <Grid2 container spacing={3}>
-              {/* Main Content Area (Left) - 2/3 width */}
-              <Grid2 size={{ xs: 12, lg: 8 }}>
-                <Stack spacing={3}>
-                  <LoanGraph data={projection.schedule} />
-                  <PaymentList logs={projection.paymentLogs} />
-                </Stack>
+            <Grid2 container spacing={3} className="dashboard-layout">
+              <Grid2 size={{ xs: 12, lg: 8 }} className="dashboard-main-column">
+                <LoanGraph data={projection.schedule} />
+                <PaymentList logs={projection.paymentLogs} />
               </Grid2>
 
-              {/* Sidebar Area (Right) - 1/3 width */}
-              <Grid2 size={{ xs: 12, lg: 4 }}>
+              <Grid2 size={{ xs: 12, lg: 4 }} className="dashboard-side-column">
                 <DashboardSidebar loan={activeLoan} />
               </Grid2>
             </Grid2>
           </Stack>
-        </Container>
+        </Box>
       </Box>
     </Fade>
   );

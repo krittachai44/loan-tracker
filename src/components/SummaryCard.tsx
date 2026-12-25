@@ -15,6 +15,7 @@ interface SummaryCardProps {
   subtitle?: string;
   valueColor?: string;
   gradient?: string;
+  progress?: number;
   icon?: 'up' | 'down' | 'money' | 'time';
 }
 
@@ -26,13 +27,14 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   subtitle,
   valueColor,
   gradient,
+  progress,
   icon
 }) => {
   const isGradient = !!gradient;
 
   const renderIcon = () => {
     if (!icon) return null;
-    const iconProps = { sx: { fontSize: 24, opacity: 0.9 } };
+    const iconProps = { sx: { fontSize: 20 } };
 
     switch (icon) {
       case 'up': return <TrendingUpOutlined {...iconProps} />;
@@ -47,87 +49,68 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
     <Paper
       elevation={0}
       sx={{
-        p: 3,
-        borderRadius: 3,
+        p: { xs: 2.5, md: 2.75 },
+        borderRadius: '18px',
         height: '100%',
+        minHeight: 164,
         position: 'relative',
         overflow: 'hidden',
         ...(isGradient ? {
           background: gradient,
           color: 'white',
-          boxShadow: '0 8px 24px rgba(99, 102, 241, 0.25)',
+          boxShadow: '0 12px 26px rgba(23, 91, 71, 0.16)',
           border: 'none'
         } : {
-          border: '1px solid',
-          borderColor: 'rgba(148, 163, 184, 0.1)',
+          border: '1px solid #e4e9e3',
           backgroundColor: 'background.paper',
-          transition: 'all 0.2s ease-in-out',
+          transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
           '&:hover': {
-            borderColor: 'rgba(99, 102, 241, 0.2)',
-            boxShadow: '0 4px 12px rgba(99, 102, 241, 0.08)',
-            transform: 'translateY(-2px)'
+            borderColor: '#cbd8cf',
+            boxShadow: '0 8px 20px rgba(29, 43, 36, 0.05)'
           }
         })
       }}
     >
-      {/* Decorative element */}
-      {isGradient && (
-        <Box
-          sx={{
-            position: 'absolute',
-            top: -20,
-            right: -20,
-            width: 100,
-            height: 100,
-            borderRadius: '50%',
-            background: 'rgba(255, 255, 255, 0.1)',
-            filter: 'blur(40px)'
-          }}
-        />
-      )}
-
       <Box sx={{ position: 'relative', zIndex: 1 }}>
-        {/* Header with icon */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5 }}>
           <Typography
             variant="body2"
             sx={{
               fontWeight: 600,
-              fontSize: '0.875rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              ...(isGradient ? {
-                opacity: 0.95
-              } : {
-                color: 'text.secondary'
-              })
+              fontSize: '0.84rem',
+              letterSpacing: '-0.01em',
+              ...(isGradient ? { opacity: 0.86 } : { color: 'text.secondary' })
             }}
           >
             {title}
           </Typography>
           {icon && (
-            <Box sx={{
-              ...(isGradient ? {
-                color: 'rgba(255, 255, 255, 0.9)'
-              } : {
-                color: 'primary.main'
-              })
-            }}>
+            <Box
+              aria-hidden="true"
+              sx={{
+                display: 'grid',
+                placeItems: 'center',
+                width: 34,
+                height: 34,
+                borderRadius: '11px',
+                color: isGradient ? 'rgba(255,255,255,0.9)' : 'primary.main',
+                backgroundColor: isGradient ? 'rgba(255,255,255,0.12)' : 'rgba(35,122,97,0.08)'
+              }}
+            >
               {renderIcon()}
             </Box>
           )}
         </Box>
 
-        {/* Value */}
         <Typography
           variant="h3"
           sx={{
             fontWeight: 700,
-            fontSize: { xs: '1.75rem', sm: '2rem' },
-            mb: subtitle ? 1.5 : 0,
-            letterSpacing: '-0.02em',
+            fontSize: { xs: '1.55rem', sm: '1.8rem' },
+            mb: subtitle || progress !== undefined ? 1 : 0,
+            letterSpacing: '-0.045em',
             lineHeight: 1.2,
-            color: valueColor
+            color: isGradient ? 'inherit' : valueColor
           }}
         >
           {valuePrefix}
@@ -138,21 +121,47 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           {valueSuffix}
         </Typography>
 
-        {/* Subtitle */}
         {subtitle && (
           <Typography
             variant="body2"
             sx={{
-              fontSize: '0.8125rem',
-              ...(isGradient ? {
-                opacity: 0.85
-              } : {
-                color: 'text.secondary'
-              })
+              fontSize: '0.78rem',
+              lineHeight: 1.45,
+              ...(isGradient ? { opacity: 0.78 } : { color: 'text.secondary' })
             }}
           >
             {subtitle}
           </Typography>
+        )}
+
+        {progress !== undefined && (
+          <Box sx={{ mt: 2 }}>
+            <Box
+              role="progressbar"
+              aria-label="Principal repaid"
+              aria-valuenow={Math.round(progress)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              sx={{
+                height: 5,
+                overflow: 'hidden',
+                borderRadius: 999,
+                backgroundColor: 'rgba(255,255,255,0.2)',
+              }}
+            >
+              <Box
+                sx={{
+                  width: `${progress}%`,
+                  height: '100%',
+                  borderRadius: 'inherit',
+                  backgroundColor: '#b7dec4',
+                }}
+              />
+            </Box>
+            <Typography variant="caption" sx={{ display: 'block', mt: 0.75, color: 'rgba(255,255,255,0.78)' }}>
+              {progress.toFixed(1)}% of principal repaid
+            </Typography>
+          </Box>
         )}
       </Box>
     </Paper>

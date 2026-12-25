@@ -5,9 +5,9 @@ import type { ThemeOptions } from '@mui/material/styles';
 export const designTokens = {
   colors: {
     primary: {
-      main: '#6366f1', // Indigo
-      light: '#818cf8',
-      dark: '#4f46e5',
+      main: '#237a61',
+      light: '#55a184',
+      dark: '#175b47',
       contrast: '#ffffff'
     },
     success: {
@@ -31,7 +31,7 @@ export const designTokens = {
       dark: '#2563eb'
     },
     background: {
-      default: '#f8fafc', // Slate 50
+      default: '#f3f5f1',
       paper: '#ffffff',
       elevated: '#ffffff'
     },
@@ -99,12 +99,12 @@ const lightThemeOptions: ThemeOptions = {
       paper: designTokens.colors.background.paper
     },
     text: {
-      primary: '#0f172a', // Slate 900
-      secondary: '#64748b' // Slate 500
+      primary: '#1d2b24',
+      secondary: '#748078'
     }
   },
   typography: {
-    fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
     h1: {
       fontSize: '2.5rem',
       fontWeight: 700,
@@ -191,9 +191,8 @@ const lightThemeOptions: ThemeOptions = {
           fontSize: '0.875rem',
           fontWeight: 600,
           boxShadow: 'none',
-          transition: 'all 0.2s ease-in-out',
+          transition: 'background-color 0.2s ease, box-shadow 0.2s ease',
           '&:hover': {
-            transform: 'translateY(-1px)',
             boxShadow: designTokens.shadows.md
           }
         },
@@ -207,21 +206,18 @@ const lightThemeOptions: ThemeOptions = {
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: designTokens.borderRadius.lg,
-          boxShadow: designTokens.shadows.sm,
-          border: '1px solid rgba(148, 163, 184, 0.1)',
-          transition: 'all 0.2s ease-in-out',
-          '&:hover': {
-            boxShadow: designTokens.shadows.md
-          }
+          borderRadius: '18px',
+          boxShadow: 'none',
+          border: '1px solid #e4e9e3',
+          backgroundImage: 'none'
         }
       }
     },
     MuiPaper: {
       styleOverrides: {
         root: {
-          borderRadius: designTokens.borderRadius.lg,
-          boxShadow: designTokens.shadows.sm
+          borderRadius: '18px',
+          boxShadow: 'none'
         },
         elevation1: {
           boxShadow: designTokens.shadows.sm
@@ -274,9 +270,9 @@ const darkThemeOptions: ThemeOptions = {
   palette: {
     mode: 'dark',
     primary: {
-      main: '#818cf8', // Lighter indigo for dark mode
-      light: '#a5b4fc',
-      dark: '#6366f1',
+      main: '#55a184',
+      light: '#8cc9ad',
+      dark: '#237a61',
       contrastText: '#ffffff'
     },
     success: {

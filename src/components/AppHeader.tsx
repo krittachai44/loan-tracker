@@ -48,42 +48,39 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ loanName, loan, hideAction
       position="sticky"
       elevation={0}
       sx={{
-        backgroundColor: mode === 'dark' ? 'rgba(30, 41, 59, 0.8)' : 'rgba(255, 255, 255, 0.8)',
-        backdropFilter: 'blur(12px)',
+        backgroundColor: mode === 'dark' ? 'rgba(24, 35, 31, 0.94)' : 'rgba(255, 255, 255, 0.9)',
+        backdropFilter: 'blur(16px)',
         borderBottom: '1px solid',
-        borderColor: mode === 'dark' ? 'rgba(148, 163, 184, 0.2)' : 'rgba(148, 163, 184, 0.1)',
+        borderColor: mode === 'dark' ? 'rgba(148, 163, 184, 0.16)' : '#e4e9e3',
         color: 'text.primary'
       }}
     >
-      <Toolbar sx={{ minHeight: { xs: 64, sm: 72 } }}>
+      <Toolbar sx={{ minHeight: { xs: 62, sm: 70 }, maxWidth: 1408, width: '100%', mx: 'auto', px: { xs: 2, sm: 3 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flex: 1 }}>
-          {/* Logo Icon */}
           <Box
             sx={{
-              width: 40,
-              height: 40,
-              borderRadius: 2,
-              background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+              width: 38,
+              height: 38,
+              borderRadius: '12px',
+              background: mode === 'dark' ? '#237a61' : '#1d5e49',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'white',
-              boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)'
+              boxShadow: '0 5px 12px rgba(23, 91, 71, 0.16)'
             }}
           >
             <AccountBalanceOutlined sx={{ fontSize: 22 }} />
           </Box>
 
-          {/* Title */}
           <Box>
             <Typography
               variant="caption"
               sx={{
                 color: 'text.secondary',
-                fontSize: '0.75rem',
-                fontWeight: 500,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em'
+                fontSize: '0.76rem',
+                fontWeight: 550,
+                letterSpacing: '0.01em'
               }}
             >
               Loan Tracker
@@ -91,9 +88,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ loanName, loan, hideAction
             <Typography
               variant="h6"
               sx={{
-                fontWeight: 700,
-                fontSize: '1.125rem',
-                letterSpacing: '-0.01em',
+                fontWeight: 650,
+                fontSize: '1.02rem',
+                letterSpacing: '-0.025em',
                 lineHeight: 1.2
               }}
             >
@@ -102,18 +99,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ loanName, loan, hideAction
           </Box>
         </Box>
 
-        {/* Actions */}
-        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', gap: { xs: 0.25, sm: 0.75 }, alignItems: 'center' }}>
           {!hideActions && loan && <DataExportImport loan={loan} />}
 
-          {/* Theme Toggle Button - Always visible */}
           <IconButton
             onClick={toggleTheme}
             size="small"
             sx={{
               color: 'text.secondary',
               '&:hover': {
-                backgroundColor: mode === 'dark' ? 'rgba(148, 163, 184, 0.15)' : 'rgba(99, 102, 241, 0.08)'
+                backgroundColor: mode === 'dark' ? 'rgba(148, 163, 184, 0.15)' : 'rgba(35, 122, 97, 0.08)'
               }
             }}
             aria-label="toggle theme"
@@ -140,7 +135,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ loanName, loan, hideAction
         </Box>
       </Toolbar>
 
-      {/* Reset Confirmation Dialog */}
       <Dialog
         open={confirmOpen}
         onClose={handleResetCancel}
