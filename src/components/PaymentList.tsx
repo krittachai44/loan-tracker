@@ -7,7 +7,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
-import type { PaymentLog } from '../utils';
+import type { PaymentLog } from '../domain/loanProjection';
 import type { Payment } from '../types';
 import { paymentRepository } from '../services';
 import { db } from '../db';

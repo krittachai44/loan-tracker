@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
-import { calculateLoanSeries } from '../utils';
+import { buildLoanProjection } from '../domain/loanProjection';
 
 /**
  * Custom hook to fetch and compute loan data with memoization
@@ -20,18 +20,15 @@ export const useLoanData = (loanId?: number) => {
     return payments.filter((p) => p.loanId === activeLoan.id);
   })();
 
-  const series = (() => {
-    if (!activeLoan) return [];
-    return calculateLoanSeries(activeLoan, loanPayments, referenceRates || []);
+  const projection = (() => {
+    if (!activeLoan) return null;
+    return buildLoanProjection(activeLoan, loanPayments, referenceRates || [], new Date());
   })();
 
   const isLoading = !loans;
   return {
-    loans,
     activeLoan,
-    loanPayments,
-    referenceRates: referenceRates || [],
-    series,
+    projection,
     isLoading,
   };
 };

@@ -39,13 +39,6 @@ export interface Payment {
     note?: string;
 }
 
-export interface LoanSummary {
-    remainingPrincipal: number;
-    totalInterestPaid: number;
-    totalPrincipalPaid: number;
-    nextPaymentDate?: Date;
-}
-
 // Form state types
 export interface LoanFormData {
     name: string;

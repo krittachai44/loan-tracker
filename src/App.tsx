@@ -33,7 +33,7 @@ const LoadingState = () => (
 );
 
 function App() {
-  const { activeLoan, loanPayments, series, referenceRates, isLoading } = useLoanData();
+  const { activeLoan, projection, isLoading } = useLoanData();
 
   // Show loading state
   if (isLoading) {
@@ -41,11 +41,11 @@ function App() {
   }
 
   // Initial Setup Flow
-  if (!activeLoan) {
+  if (!activeLoan || !projection) {
     return <SetupLayout />;
   }
 
-  const paymentLogs = series.filter(s => s.isPayment);
+  const paymentLogs = projection.schedule.filter(s => s.isPayment);
 
   return (
     <Fade in timeout={600}>
@@ -58,19 +58,13 @@ function App() {
 
         <Container maxWidth="xl" sx={{ py: 4 }}>
           <Stack spacing={4}>
-            <LoanSummary
-              loan={activeLoan}
-              series={series}
-              totalPayments={loanPayments.length}
-              payments={loanPayments}
-              referenceRates={referenceRates}
-            />
+            <LoanSummary loan={activeLoan} projection={projection} />
 
             <Grid2 container spacing={3}>
               {/* Main Content Area (Left) - 2/3 width */}
               <Grid2 size={{ xs: 12, lg: 8 }}>
                 <Stack spacing={3}>
-                  <LoanGraph data={series} />
+                  <LoanGraph data={projection.schedule} />
                   <PaymentList logs={paymentLogs} />
                 </Stack>
               </Grid2>

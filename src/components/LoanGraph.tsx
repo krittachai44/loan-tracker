@@ -16,7 +16,7 @@ import {
 } from 'recharts';
 import { format, subMonths } from 'date-fns';
 import TrendingDownOutlined from '@mui/icons-material/TrendingDownOutlined';
-import type { PaymentLog } from '../utils';
+import type { PaymentLog } from '../domain/loanProjection';
 import { GRAPH_MARGINS } from '../constants';
 
 interface LoanGraphProps {

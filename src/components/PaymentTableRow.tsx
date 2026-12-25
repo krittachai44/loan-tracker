@@ -5,7 +5,7 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import { format } from 'date-fns';
 import { Button } from './ui/Button';
-import type { PaymentLog } from '../utils';
+import type { PaymentLog } from '../domain/loanProjection';
 
 interface PaymentTableRowProps {
   log: PaymentLog;
