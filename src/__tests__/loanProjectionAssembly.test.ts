@@ -31,7 +31,7 @@ const referenceRates: ReferenceRate[] = [];
 describe('Loan projection assembly', () => {
   it('reports loading until all live inputs arrive', () => {
     expect(assembleLoanProjection({
-      loans: [firstLoan],
+      activeLoan: firstLoan,
       payments,
       referenceRates: undefined,
       asOfDate: d(2024, 2, 2),
@@ -42,25 +42,11 @@ describe('Loan projection assembly', () => {
     });
   });
 
-  it('defaults to the first Loan and only uses its Payments', () => {
+  it('assembles a projection for the selected Loan', () => {
     const result = assembleLoanProjection({
-      loans: [firstLoan, secondLoan],
-      payments,
+      activeLoan: secondLoan,
+      payments: [payments[1]],
       referenceRates,
-      asOfDate: d(2024, 2, 2),
-    });
-
-    expect(result.activeLoan).toBe(firstLoan);
-    expect(result.isLoading).toBe(false);
-    expect(result.projection?.summary.paymentCount).toBe(1);
-  });
-
-  it('selects an explicit Loan and only uses its Payments', () => {
-    const result = assembleLoanProjection({
-      loans: [firstLoan, secondLoan],
-      payments,
-      referenceRates,
-      loanId: 2,
       asOfDate: d(2024, 2, 2),
     });
 
@@ -70,15 +56,15 @@ describe('Loan projection assembly', () => {
   });
 
   it('returns setup state when no Loan exists', () => {
-    expect(assembleLoanProjection({
-      loans: [],
-      payments: [],
-      referenceRates: [],
-      asOfDate: d(2024, 2, 2),
-    })).toEqual({
+    const result = assembleLoanProjection({
       activeLoan: null,
-      projection: null,
-      isLoading: false,
+      payments: [],
+      referenceRates,
+      asOfDate: d(2024, 2, 2),
     });
+
+    expect(result.activeLoan).toBeNull();
+    expect(result.isLoading).toBe(false);
+    expect(result.projection).toBeNull();
   });
 });

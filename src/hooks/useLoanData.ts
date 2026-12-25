@@ -1,20 +1,28 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db';
 import { assembleLoanProjection } from '../domain/loanProjectionAssembly';
+import {
+  loanRepository,
+  paymentRepository,
+  readLoanProjection,
+} from '../services';
 
 /**
  * Custom hook to fetch loan projection inputs
  */
 export const useLoanData = (loanId?: number) => {
-  const loans = useLiveQuery(() => db.loans.toArray());
-  const payments = useLiveQuery(() => db.payments.toArray());
-  const referenceRates = useLiveQuery(() => db.referenceRates.toArray());
+  const snapshot = useLiveQuery(
+    () => readLoanProjection(loanId),
+    [loanId]
+  );
+
+  if (snapshot === undefined || snapshot.requestedLoanId !== loanId) {
+    return { activeLoan: null, projection: null, isLoading: true };
+  }
 
   return assembleLoanProjection({
-    loans,
-    payments,
-    referenceRates,
-    loanId,
+    activeLoan: snapshot.activeLoan,
+    payments: snapshot.payments,
+    referenceRates: snapshot.referenceRates,
     asOfDate: new Date(),
   });
 };
@@ -23,7 +31,7 @@ export const useLoanData = (loanId?: number) => {
  * Custom hook to fetch all loans without calculations
  */
 export const useLoans = () => {
-  return useLiveQuery(() => db.loans.toArray());
+  return useLiveQuery(() => loanRepository.getAll());
 };
 
 /**
@@ -31,7 +39,7 @@ export const useLoans = () => {
  */
 export const useLoanPayments = (loanId: number) => {
   return useLiveQuery(
-    () => db.payments.where('loanId').equals(loanId).toArray(),
+    () => paymentRepository.getByLoanId(loanId),
     [loanId]
   );
 };
