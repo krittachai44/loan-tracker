@@ -2,10 +2,9 @@ import type { Loan, Payment, ReferenceRate } from '../types';
 import { buildLoanProjection, type LoanProjection } from './loanProjection';
 
 export interface LoanProjectionAssemblyInput {
-  loans?: Loan[];
+  activeLoan: Loan | null;
   payments?: Payment[];
   referenceRates?: ReferenceRate[];
-  loanId?: number;
   asOfDate: Date;
 }
 
@@ -16,21 +15,12 @@ export interface LoanProjectionAssembly {
 }
 
 export function assembleLoanProjection({
-  loans,
+  activeLoan,
   payments,
   referenceRates,
-  loanId,
   asOfDate,
 }: LoanProjectionAssemblyInput): LoanProjectionAssembly {
-  const isLoading = !loans || !payments || !referenceRates;
-
-  if (!loans) {
-    return { activeLoan: null, projection: null, isLoading };
-  }
-
-  const activeLoan = loanId !== undefined
-    ? loans.find((loan) => loan.id === loanId) ?? null
-    : loans[0] ?? null;
+  const isLoading = !payments || !referenceRates;
 
   if (!activeLoan) {
     return { activeLoan: null, projection: null, isLoading };
@@ -40,15 +30,11 @@ export function assembleLoanProjection({
     return { activeLoan, projection: null, isLoading };
   }
 
-  const loanPayments = activeLoan.id === undefined
-    ? []
-    : payments.filter((payment) => payment.loanId === activeLoan.id);
-
   return {
     activeLoan,
     projection: buildLoanProjection(
       activeLoan,
-      loanPayments,
+      payments,
       referenceRates,
       asOfDate
     ),
