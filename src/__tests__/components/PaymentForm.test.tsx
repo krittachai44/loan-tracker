@@ -101,4 +101,61 @@ describe('PaymentForm validation', () => {
       note: '',
     }));
   });
+
+  it('updates an existing payment from the edit form', async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <PaymentForm
+        loanId={1}
+        initialPayment={{
+          id: 42,
+          loanId: 1,
+          date: new Date(2024, 0, 15),
+          amount: 5000,
+          note: 'January installment',
+        }}
+        onComplete={onComplete}
+        onCancel={onCancel}
+      />
+    );
+
+    expect(screen.queryByText('Add Payment')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    const amount = screen.getByRole('textbox', { name: 'Amount' });
+    await user.clear(amount);
+    await user.type(amount, '6000');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
+    expect(updatePayment).toHaveBeenCalledWith(42, expect.objectContaining({
+      loanId: 1,
+      amount: 6000,
+      note: 'January installment',
+    }));
+  });
+
+  it('allows cancelling an edit without saving', async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    render(
+      <PaymentForm
+        loanId={1}
+        initialPayment={{
+          id: 42,
+          loanId: 1,
+          date: new Date(2024, 0, 15),
+          amount: 5000,
+        }}
+        onCancel={onCancel}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(updatePayment).not.toHaveBeenCalled();
+  });
 });

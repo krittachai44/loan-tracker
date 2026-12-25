@@ -316,12 +316,14 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
         isOpen={!!editingPayment}
         onClose={() => setEditingPayment(null)}
         title="Edit Payment"
+        description="Update the amount, date, or note for this recorded payment."
       >
         {editingPayment && (
           <PaymentForm
             loanId={editingPayment.loanId}
             initialPayment={editingPayment}
             onComplete={() => setEditingPayment(null)}
+            onCancel={() => setEditingPayment(null)}
           />
         )}
       </Modal>
