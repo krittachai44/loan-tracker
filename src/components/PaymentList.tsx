@@ -111,7 +111,13 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
           </Box>
         </CardHeader>
         <CardContent>
-          <TableContainer sx={{ maxHeight: `calc(${TABLE_CONFIG.MAX_VISIBLE_ROWS} * ${TABLE_CONFIG.ROW_HEIGHT_PX}px)`, overflowY: 'auto' }}>
+          <TableContainer
+            sx={{
+              display: { xs: 'none', sm: 'block' },
+              maxHeight: `calc(${TABLE_CONFIG.MAX_VISIBLE_ROWS} * ${TABLE_CONFIG.ROW_HEIGHT_PX}px)`,
+              overflowY: 'auto'
+            }}
+          >
             <Table size="small" stickyHeader>
               <TableHead>
                 <TableRow>
@@ -201,6 +207,92 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
               </TableBody>
             </Table>
           </TableContainer>
+
+          <Box
+            component="ul"
+            aria-label="Mobile payment history"
+            sx={{
+              display: { xs: 'flex', sm: 'none' },
+              flexDirection: 'column',
+              gap: 1.5,
+              m: 0,
+              p: 0,
+              listStyle: 'none'
+            }}
+          >
+            {history.map(({ log, installmentNumber }) => (
+              <Box
+                component="li"
+                key={log.paymentId ?? `${log.date.toISOString()}-${log.amount}`}
+                sx={{
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: 2,
+                  p: 2,
+                  bgcolor: 'background.paper'
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, mb: 1.5 }}>
+                  <Box>
+                    <Typography variant="caption" color="textSecondary">
+                      {installmentNumber !== null ? `Installment ${installmentNumber}` : 'Payment'}
+                    </Typography>
+                    <Typography variant="subtitle2" fontWeight={700}>
+                      {log.date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                    </Typography>
+                  </Box>
+                  {log.paymentId && (
+                    <Box sx={{ display: 'flex', gap: 0.5 }}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEdit(log.paymentId!)}
+                        aria-label={`Edit payment from ${log.date.toLocaleDateString()}`}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(log.paymentId!)}
+                        sx={{ color: 'error.main' }}
+                        aria-label={`Delete payment from ${log.date.toLocaleDateString()}`}
+                      >
+                        Del
+                      </Button>
+                    </Box>
+                  )}
+                </Box>
+
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
+                  <Box>
+                    <Typography variant="caption" color="textSecondary">Payment</Typography>
+                    <Typography variant="body2" fontWeight={700} color="success.main">
+                      {log.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="textSecondary">Remaining balance</Typography>
+                    <Typography variant="body2" fontWeight={700}>
+                      {log.remainingPrincipal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="textSecondary">Interest paid</Typography>
+                    <Typography variant="body2" color="error.main">
+                      {log.interest.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="textSecondary">Principal paid</Typography>
+                    <Typography variant="body2" color="success.dark">
+                      {log.principalPaid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </Typography>
+                  </Box>
+                </Box>
+              </Box>
+            ))}
+          </Box>
         </CardContent>
       </Card>
 

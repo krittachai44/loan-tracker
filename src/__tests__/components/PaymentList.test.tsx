@@ -15,6 +15,21 @@ const paymentLog = (date: Date, paymentId: number): PaymentLog => ({
 });
 
 describe('PaymentList', () => {
+  it('renders payments as labeled mobile cards', () => {
+    render(
+      <PaymentList
+        logs={[paymentLog(new Date(2024, 0, 1), 1)]}
+        installmentPeriodStartDate={new Date(2024, 0, 1)}
+      />
+    );
+
+    const paymentList = screen.getByRole('list', { name: 'Mobile payment history' });
+    expect(within(paymentList).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(paymentList).getByText('01/01/2024')).toBeInTheDocument();
+    expect(within(paymentList).getByText('Payment')).toBeInTheDocument();
+    expect(within(paymentList).getByText('Remaining balance')).toBeInTheDocument();
+  });
+
   it('numbers installments oldest-to-newest while showing newest payments first', () => {
     render(
       <PaymentList
