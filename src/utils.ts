@@ -30,6 +30,13 @@ export function parseFormattedNumber(value: string): string {
   return value.replace(/,/g, '');
 }
 
+export function formatCurrency(value: number): string {
+  return value.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
 export {
   formatDateForDisplay,
   parseDateFromInput,

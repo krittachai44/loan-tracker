@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  formatCurrency,
   formatNumberInput,
   formatDateForDisplay,
   parseFormattedNumber,
@@ -8,6 +9,23 @@ import {
 } from '../utils';
 
 describe('Utils', () => {
+  describe('formatCurrency', () => {
+    it('always shows exactly two decimal places', () => {
+      expect(formatCurrency(100)).toBe((100).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }));
+      expect(formatCurrency(1234.5)).toBe((1234.5).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }));
+      expect(formatCurrency(2454063.199)).toBe((2454063.199).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }));
+    });
+  });
+
   describe('formatNumberInput', () => {
     it('should format positive numbers correctly', () => {
       expect(formatNumberInput('1000')).toBe('1,000');

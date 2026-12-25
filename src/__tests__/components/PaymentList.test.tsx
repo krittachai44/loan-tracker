@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { PaymentList } from '../../components/PaymentList';
 import type { PaymentLog } from '../../domain/loanProjection';
+import { formatCurrency } from '../../utils';
 
 const paymentLog = (date: Date, paymentId: number): PaymentLog => ({
   date,
@@ -15,6 +16,30 @@ const paymentLog = (date: Date, paymentId: number): PaymentLog => ({
 });
 
 describe('PaymentList', () => {
+  it('uses two decimal places for desktop and mobile monetary values', () => {
+    const log: PaymentLog = {
+      date: new Date(2024, 0, 1),
+      interest: 12669.829,
+      principalPaid: 12330.171,
+      remainingPrincipal: 2454063.199,
+      amount: 100,
+      isPayment: true,
+      paymentId: 1,
+      rateBreakdown: ''
+    };
+
+    render(
+      <PaymentList
+        logs={[log]}
+        installmentPeriodStartDate={new Date(2024, 0, 1)}
+      />
+    );
+
+    expect(screen.getAllByText(formatCurrency(log.remainingPrincipal)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(formatCurrency(log.interest)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(formatCurrency(log.principalPaid)).length).toBeGreaterThan(0);
+  });
+
   it('shows an empty state until the first payment is recorded', () => {
     const { rerender } = render(
       <PaymentList

@@ -19,6 +19,7 @@ import { PaymentForm } from './PaymentForm';
 import { YearFilter } from './YearFilter';
 import { PaymentTableRow } from './PaymentTableRow';
 import { TABLE_CONFIG } from '../constants';
+import { formatCurrency } from '../utils';
 
 interface PaymentListProps {
   logs: PaymentLog[];
@@ -286,25 +287,25 @@ export const PaymentList: React.FC<PaymentListProps> = ({ logs, installmentPerio
                   <Box>
                     <Typography variant="caption" color="textSecondary">Payment</Typography>
                     <Typography variant="body2" fontWeight={700} color="success.main">
-                      {log.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {formatCurrency(log.amount)}
                     </Typography>
                   </Box>
                   <Box>
                     <Typography variant="caption" color="textSecondary">Remaining balance</Typography>
                     <Typography variant="body2" fontWeight={700}>
-                      {log.remainingPrincipal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {formatCurrency(log.remainingPrincipal)}
                     </Typography>
                   </Box>
                   <Box>
                     <Typography variant="caption" color="textSecondary">Interest paid</Typography>
                     <Typography variant="body2" color="error.main">
-                      {log.interest.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {formatCurrency(log.interest)}
                     </Typography>
                   </Box>
                   <Box>
                     <Typography variant="caption" color="textSecondary">Principal paid</Typography>
                     <Typography variant="body2" color="success.dark">
-                      {log.principalPaid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {formatCurrency(log.principalPaid)}
                     </Typography>
                   </Box>
                 </Box>

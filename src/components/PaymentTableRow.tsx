@@ -6,6 +6,7 @@ import Box from '@mui/material/Box';
 import { format } from 'date-fns';
 import { Button } from './ui/Button';
 import type { PaymentLog } from '../domain/loanProjection';
+import { formatCurrency } from '../utils';
 
 interface PaymentTableRowProps {
   log: PaymentLog;
@@ -35,7 +36,7 @@ export const PaymentTableRow: React.FC<PaymentTableRowProps> = ({
       </TableCell>
       <TableCell align="right" sx={{ color: 'success.main' }}>
         {log.amount > 0
-          ? `+${log.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+          ? `+${formatCurrency(log.amount)}`
           : '-'
         }
       </TableCell>
@@ -46,19 +47,19 @@ export const PaymentTableRow: React.FC<PaymentTableRowProps> = ({
       </TableCell>
       <TableCell align="right" sx={{ color: 'error.main' }}>
         {log.interest > 0
-          ? `-${log.interest.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+          ? `-${formatCurrency(log.interest)}`
           : '-'
         }
       </TableCell>
       <TableCell align="right" sx={{ color: 'success.dark' }}>
         {log.principalPaid > 0
-          ? `-${log.principalPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+          ? `-${formatCurrency(log.principalPaid)}`
           : '-'
         }
       </TableCell>
       <TableCell align="right">
         <Typography variant="body2" fontWeight={700}>
-          {log.remainingPrincipal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          {formatCurrency(log.remainingPrincipal)}
         </Typography>
       </TableCell>
       <TableCell align="right">
