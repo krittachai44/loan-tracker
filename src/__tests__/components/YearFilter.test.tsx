@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { YearFilter } from '../../components/YearFilter';
 
 describe('YearFilter', () => {
@@ -37,6 +37,20 @@ describe('YearFilter', () => {
     // Check if "All Time" option exists (use getAllByText since it appears multiple times)
     const allTimeElements = screen.getAllByText('All Time');
     expect(allTimeElements.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the page scrollbar visible while the year menu is open', async () => {
+    render(
+      <YearFilter
+        availableYears={[2024, 2023]}
+        selectedYear="ALL"
+        onYearChange={mockOnYearChange}
+      />
+    );
+
+    fireEvent.mouseDown(screen.getByRole('combobox'));
+    await screen.findByRole('listbox');
+    await waitFor(() => expect(document.body.style.overflow).not.toBe('hidden'));
   });
 
   it('should call onYearChange when year is selected', () => {

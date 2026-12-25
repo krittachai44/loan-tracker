@@ -17,6 +17,7 @@ export interface PaymentLog {
 
 export interface PayoffPrediction {
   averagePayment: number;
+  averagePaymentIntervalDays: number;
   estimatedMonthsLeft: number;
   estimatedYearsLeft: number;
   estimatedPayoffDate: Date;
@@ -31,6 +32,83 @@ export interface LoanProjectionSummary {
   interestPercentage: number;
   currentRateDisplay: string;
   paymentCount: number;
+  currentAnnualRate?: number;
+}
+
+export interface ExtraPaymentScenario {
+  monthlyPayment: number;
+  estimatedMonthsLeft: number;
+  estimatedYearsLeft: number;
+  estimatedPayoffDate: Date;
+  totalEstimatedInterest: number;
+  interestSavings: number;
+}
+
+export interface ExtraPaymentScenarioInput {
+  currentBalance: number;
+  baselineAveragePayment: number;
+  extraPayment: number;
+  annualRate: number;
+  averagePaymentIntervalDays: number;
+  asOfDate: Date;
+  baseline: PayoffPrediction;
+}
+
+export function calculateExtraPaymentScenario(
+  input: ExtraPaymentScenarioInput
+): ExtraPaymentScenario | null {
+  const monthlyPayment = input.baselineAveragePayment + input.extraPayment;
+  if (
+    input.extraPayment <= 0 ||
+    input.currentBalance <= 0 ||
+    monthlyPayment <= 0 ||
+    input.averagePaymentIntervalDays <= 0
+  ) {
+    return null;
+  }
+
+  const dailyRate = input.annualRate / DAYS_IN_YEAR / 100;
+  let balance = input.currentBalance;
+  let projectedDate = new Date(input.asOfDate);
+  let monthsCount = 0;
+  let totalEstimatedInterest = 0;
+
+  while (balance > 0.01 && monthsCount < PREDICTION.MAX_ITERATIONS) {
+    const periodInterest =
+      balance * dailyRate * input.averagePaymentIntervalDays;
+    const principalPayment = Math.min(
+      monthlyPayment - periodInterest,
+      balance
+    );
+
+    if (principalPayment <= 0) {
+      return null;
+    }
+
+    balance -= principalPayment;
+    totalEstimatedInterest += periodInterest;
+    projectedDate = new Date(
+      projectedDate.getTime() +
+        input.averagePaymentIntervalDays * 24 * 60 * 60 * 1000
+    );
+    monthsCount += input.averagePaymentIntervalDays / 30;
+  }
+
+  if (balance > 0.01) {
+    return null;
+  }
+
+  return {
+    monthlyPayment,
+    estimatedMonthsLeft: Math.round(monthsCount),
+    estimatedYearsLeft: parseFloat((monthsCount / 12).toFixed(1)),
+    estimatedPayoffDate: projectedDate,
+    totalEstimatedInterest,
+    interestSavings: Math.max(
+      0,
+      input.baseline.totalEstimatedInterest - totalEstimatedInterest
+    )
+  };
 }
 
 export interface LoanProjection {
@@ -172,7 +250,8 @@ function buildSummary(
     totalInterest,
     interestPercentage,
     currentRateDisplay: timeline.displayAsOf(asOfDate),
-    paymentCount: payments.length
+    paymentCount: payments.length,
+    currentAnnualRate: timeline.effectiveRate(asOfDate)
   };
 }
 
@@ -245,6 +324,7 @@ function calculatePayoffPrediction(
 
   return {
     averagePayment,
+    averagePaymentIntervalDays: avgDaysBetweenPayments,
     estimatedMonthsLeft: Math.round(monthsCount),
     estimatedYearsLeft: parseFloat((monthsCount / 12).toFixed(1)),
     estimatedPayoffDate: projectedDate,

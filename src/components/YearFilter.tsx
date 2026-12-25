@@ -18,6 +18,7 @@ export const YearFilter: React.FC<YearFilterProps> = ({
     <FormControl size="small" sx={{ minWidth: 120 }}>
       <Select
         value={selectedYear}
+        MenuProps={{ disableScrollLock: true }}
         onChange={(e) => {
           const val = e.target.value;
           onYearChange(val === 'ALL' ? 'ALL' : Number(val));

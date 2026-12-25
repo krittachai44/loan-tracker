@@ -1,8 +1,14 @@
+import { useState } from 'react';
 import Grid2 from '@mui/material/Grid2';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import { AmountInput } from './ui/Input';
 import useTheme from '@mui/material/styles/useTheme';
 import { SummaryCard } from './SummaryCard';
 import type { Loan } from '../types';
 import type { LoanProjection } from '../domain/loanProjection';
+import { calculateExtraPaymentScenario } from '../domain/loanProjection';
 
 interface LoanSummaryProps {
   loan: Loan;
@@ -11,10 +17,31 @@ interface LoanSummaryProps {
 
 export const LoanSummary = ({ loan, projection }: LoanSummaryProps) => {
   const theme = useTheme();
+  const [extraPaymentInput, setExtraPaymentInput] = useState('');
   const { summary, payoffPrediction } = projection;
   const principalProgress = loan.principal > 0
     ? Math.max(0, Math.min(100, (1 - summary.remainingPrincipal / loan.principal) * 100))
     : 0;
+  const extraPayment = Number(extraPaymentInput);
+  const scenario = payoffPrediction &&
+    summary.currentAnnualRate !== undefined &&
+    extraPayment > 0
+    ? calculateExtraPaymentScenario({
+        currentBalance: summary.remainingPrincipal,
+        baselineAveragePayment: payoffPrediction.averagePayment,
+        extraPayment,
+        annualRate: summary.currentAnnualRate,
+        averagePaymentIntervalDays: payoffPrediction.averagePaymentIntervalDays,
+        asOfDate: new Date(),
+        baseline: payoffPrediction
+      })
+    : null;
+
+  const isFloatingRate = loan.rates.some(rate => rate.type === 'float');
+  const cadenceDays = payoffPrediction?.averagePaymentIntervalDays;
+  const cadenceDescription = cadenceDays
+    ? `every ${Math.round(cadenceDays)} days`
+    : 'at the recent cadence';
 
   return (
     <Grid2 container spacing={3}>
@@ -59,6 +86,109 @@ export const LoanSummary = ({ loan, projection }: LoanSummaryProps) => {
           valueColor="info.main"
           icon="time"
         />
+      </Grid2>
+
+      <Grid2 size={12}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 2.5, md: 3 },
+            borderRadius: '18px',
+            border: '1px solid #e4e9e3',
+            backgroundColor: 'background.paper'
+          }}
+        >
+          <Grid2 container spacing={2} alignItems="center">
+            <Grid2 size={{ xs: 12, md: 4 }}>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                Extra-payment scenario
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Compare a hypothetical recurring payment. This does not change your loan.
+              </Typography>
+            </Grid2>
+            <Grid2 size={{ xs: 12, sm: 7, md: 5 }}>
+              <AmountInput
+                label="Extra recurring payment"
+                value={extraPaymentInput}
+                onChange={setExtraPaymentInput}
+                inputProps={{ 'aria-label': 'Extra recurring payment' }}
+              />
+            </Grid2>
+            <Grid2 size={{ xs: 12, sm: 5, md: 3 }} sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+              {extraPaymentInput && (
+                <Button
+                  variant="text"
+                  onClick={() => setExtraPaymentInput('')}
+                  sx={{ minWidth: 0 }}
+                >
+                  Clear
+                </Button>
+              )}
+            </Grid2>
+
+            {scenario ? (
+              <>
+                <Grid2 size={{ xs: 12, sm: 4 }}>
+                  <Typography variant="caption" color="text.secondary">Scenario payoff</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                    {scenario.estimatedYearsLeft} year{scenario.estimatedYearsLeft === 1 ? '' : 's'}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    About {scenario.estimatedMonthsLeft} months
+                  </Typography>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 4 }}>
+                  <Typography variant="caption" color="text.secondary">Interest estimate</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                    {scenario.totalEstimatedInterest.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
+                  </Typography>
+                  <Typography variant="caption" color="success.main">
+                    Estimated savings {scenario.interestSavings.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
+                  </Typography>
+                </Grid2>
+                <Grid2 size={{ xs: 12, sm: 4 }}>
+                  <Typography variant="caption" color="text.secondary">Monthly-style payment</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                    {scenario.monthlyPayment.toLocaleString(undefined, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
+                  </Typography>
+                </Grid2>
+              </>
+            ) : extraPaymentInput && payoffPrediction ? (
+              <Grid2 size={12}>
+                <Typography variant="body2" color="text.secondary">
+                  Enter a positive extra payment to calculate a scenario.
+                </Typography>
+              </Grid2>
+            ) : !payoffPrediction ? (
+              <Grid2 size={12}>
+                <Typography variant="body2" color="text.secondary">
+                  A scenario needs at least 3 recent payments and a positive current balance.
+                </Typography>
+              </Grid2>
+            ) : null}
+
+            {payoffPrediction && (
+              <Grid2 size={12}>
+                <Typography variant="caption" color="text.secondary">
+                  Estimate assumption: {summary.currentRateDisplay} held constant, payments {cadenceDescription}.
+                  {isFloatingRate
+                    ? ' Floating-rate changes are not forecast.'
+                    : ' Fixed-rate scenario assumes no future rate changes.'}
+                </Typography>
+              </Grid2>
+            )}
+          </Grid2>
+        </Paper>
       </Grid2>
     </Grid2>
   );

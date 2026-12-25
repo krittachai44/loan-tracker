@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildLoanProjection } from '../domain/loanProjection';
+import { buildLoanProjection, calculateExtraPaymentScenario } from '../domain/loanProjection';
 import type { Loan, Payment, ReferenceRate } from '../types';
 
 const d = (year: number, month: number, day: number) => new Date(year, month - 1, day);
@@ -282,6 +282,27 @@ describe('loan projection', () => {
 
       const tinyPayments: Payment[] = threePayments.map(payment => ({ ...payment, amount: 100 }));
       expect(buildLoanProjection(fixedLoan, tinyPayments, [], d(2024, 4, 2)).payoffPrediction).toBeNull();
+    });
+
+    it('calculates an extra-payment scenario without changing the baseline', () => {
+      const projection = buildLoanProjection(fixedLoan, threePayments, [], d(2024, 4, 2));
+      const baseline = projection.payoffPrediction!;
+
+      const scenario = calculateExtraPaymentScenario({
+        currentBalance: projection.summary.remainingPrincipal,
+        baselineAveragePayment: baseline.averagePayment,
+        extraPayment: 1000,
+        annualRate: 5,
+        averagePaymentIntervalDays: 30,
+        asOfDate: d(2024, 4, 2),
+        baseline
+      });
+
+      expect(scenario).not.toBeNull();
+      expect(scenario!.monthlyPayment).toBe(6000);
+      expect(scenario!.estimatedMonthsLeft).toBeLessThan(baseline.estimatedMonthsLeft);
+      expect(scenario!.totalEstimatedInterest).toBeLessThan(baseline.totalEstimatedInterest);
+      expect(baseline.averagePayment).toBe(5000);
     });
   });
 });
